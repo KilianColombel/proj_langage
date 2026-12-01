@@ -2,6 +2,7 @@
 #define GRAMMAR_H
 
 #include <stddef.h>
+#include "errors.h"
 
 #define TERMINALS "abcdefghijklmnopqrstuvwxyz"
 #define NON_TERMINALS "ABCDFGHIJKLMNOPQRSTUVWXYZ"
@@ -22,18 +23,18 @@ typedef struct {
     size_t production_count;
 } Grammar;
 
-int validate_grammar(Grammar *gram);
+ErrorCode validate_grammar(Grammar *gram);
 
-int validate_terminals(Grammar *gram);
-int validate_non_terminals(Grammar *gram);
-int validate_start_symbol(Grammar *gram);
-int validate_productions(Grammar *gram);
+ErrorCode validate_terminals(Grammar *gram);
+ErrorCode validate_non_terminals(Grammar *gram);
+ErrorCode validate_start_symbol(Grammar *gram);
+ErrorCode validate_productions(Grammar *gram);
 
-int is_terminal(Grammar *gram);
-int is_terminal_production(Grammar *gram);
+ErrorCode is_terminal(Grammar *gram);
+ErrorCode is_terminal_production(Grammar *gram);
 
-int is_type_3(Grammar *gram);
-int is_type_2(Grammar *gram);
-int is_type_1(Grammar *gram);
+ErrorCode is_type_3(Grammar *gram);
+ErrorCode is_type_2(Grammar *gram);
+ErrorCode is_type_1(Grammar *gram);
 
 #endif

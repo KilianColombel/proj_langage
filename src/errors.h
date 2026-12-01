@@ -1,0 +1,12 @@
+#ifndef PROJ_LANGAGE_ERRORS_H
+#define PROJ_LANGAGE_ERRORS_H
+
+typedef enum {
+    ERROR_NONE = 0,
+    ERROR_INPUT_SYNTAX,
+    ERROR_FILE_IO,
+    ERROR_OUT_OF_MEMORY,
+    ERROR_LEXER_INIT
+} ErrorCode;
+
+#endif
