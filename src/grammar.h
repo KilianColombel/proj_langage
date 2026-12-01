@@ -12,15 +12,15 @@
 typedef struct {
     char *left;
     char *right;
-} Production;
+} Rule;
 
 typedef struct {
     char *terminals;
     char *non_terminals;
     char start;
 
-    Production *productions;
-    size_t production_count;
+    Rule *rules;
+    size_t rules_size;
 } Grammar;
 
 ErrorCode validate_grammar( Grammar *gram );
