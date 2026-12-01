@@ -23,18 +23,18 @@ typedef struct {
     size_t production_count;
 } Grammar;
 
-ErrorCode validate_grammar(Grammar *gram);
+ErrorCode validate_grammar( Grammar *gram );
 
-ErrorCode validate_terminals(Grammar *gram);
-ErrorCode validate_non_terminals(Grammar *gram);
-ErrorCode validate_start_symbol(Grammar *gram);
-ErrorCode validate_productions(Grammar *gram);
+ErrorCode validate_terminals( Grammar *gram );
+ErrorCode validate_non_terminals( Grammar *gram );
+ErrorCode validate_start_symbol( Grammar *gram );
+ErrorCode validate_productions( Grammar *gram );
 
-ErrorCode is_terminal(Grammar *gram);
-ErrorCode is_terminal_production(Grammar *gram);
+ErrorCode is_terminal( Grammar *gram );
+ErrorCode is_terminal_production( Grammar *gram );
 
-ErrorCode is_type_3(Grammar *gram);
-ErrorCode is_type_2(Grammar *gram);
-ErrorCode is_type_1(Grammar *gram);
+ErrorCode is_type_3( Grammar *gram );
+ErrorCode is_type_2( Grammar *gram );
+ErrorCode is_type_1( Grammar *gram );
 
 #endif
