@@ -35,18 +35,17 @@ new_line    \n
 int add_rule( Grammar *gram, char *left, char *right ) {
     Rule n_rule = {left, right};
 
-    Rule *n_prod = realloc(
+    Rule *n_rules = realloc(
         gram->rules,
-        ( gram->rules_size + 1 ) * sizeof(Rule)
+        ( ++gram->rules_size ) * sizeof(Rule)
     );
 
-    if ( n_prod == NULL ) {
+    if ( n_rules == NULL ) {
         return 1;
     }
 
-    gram->rules = n_prod;
-    gram->rules[gram->rules_size] = n_rule;
-    gram->rules_size++;
+    gram->rules = n_rules;
+    gram->rules[gram->rules_size - 1] = n_rule;
 
     return 0;
 }

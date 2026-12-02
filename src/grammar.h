@@ -25,16 +25,18 @@ typedef struct {
 
 ErrorCode validate_grammar( Grammar *gram );
 
-ErrorCode validate_terminals( Grammar *gram );
-ErrorCode validate_non_terminals( Grammar *gram );
-ErrorCode validate_start_symbol( Grammar *gram );
-ErrorCode validate_productions( Grammar *gram );
+ErrorCode validate_terminals( char *terms );
+ErrorCode validate_non_terminals( char *nterms );
+ErrorCode validate_start_symbol( char s );
+ErrorCode validate_rule( Rule *rule );
 
-ErrorCode is_terminal( Grammar *gram );
-ErrorCode is_terminal_production( Grammar *gram );
+ErrorCode is_terminal( char c );
+ErrorCode is_terminal_production( Rule *prod );
 
 ErrorCode is_type_3( Grammar *gram );
 ErrorCode is_type_2( Grammar *gram );
 ErrorCode is_type_1( Grammar *gram );
+
+void print_grammar( Grammar *gram );
 
 #endif
