@@ -1,0 +1,11 @@
+PROJECT_NAME           = "Projet théorie des langages"
+OUTPUT_DIRECTORY       = build/doc
+INPUT                  = src README.md
+RECURSIVE              = YES
+FILE_PATTERNS          = *.c *.h *.md
+USE_MDFILE_AS_MAINPAGE = README.md
+EXTRACT_ALL            = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES

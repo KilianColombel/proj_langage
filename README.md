@@ -4,10 +4,16 @@ Objectif : essayer de trouvere un nombre de règles/algorithmes pour transformer
 
 # Building project on UNIX systems
 
+To compile the program :
 ```shell
 make
 ```
 
+To compile Doxygen doc :
 ```shell
-./prog <gram_file> <words_file>
+make doc
+```
+
+```shell
+./prog.exe <gram_file> <words_file>
 ```
