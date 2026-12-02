@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "src/grammar.h"
+#include "../src/grammars/grammar.h"
 
 enum Tokens {
     NEW_LINE=1,
@@ -18,8 +18,8 @@ enum Tokens {
 word        [A-Za-z]+
 blank       [ \t]+
 arrow       "->"
-or          "|"
-new_line    \n
+or          \|
+new_line    \r?\n
 
 %%
 

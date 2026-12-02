@@ -2,7 +2,7 @@
 #define PARSER_H
 
 #include "errors.h"
-#include "grammar.h"
+#include "grammars/grammar.h"
 
 typedef struct {
     char **items;
