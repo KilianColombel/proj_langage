@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "grammars/parser/grammar_parser.h"
+#include "parser/grammars/grammar_parser.h"
+#include "parser/parser_text.h"
 
 enum Token {
     NEW_LINE=1,
@@ -16,7 +17,7 @@ enum Token {
 };
 %}
 
-word        [A-Za-z]+
+word        ([ \t]*[a-zA-Z]+)+
 blank       [ \t]+
 arrow       "->"
 or          \|
@@ -44,7 +45,13 @@ ErrorCode load_grammar(const char *path, Grammar *gram) {
 
     yyrestart(input);       // demande à flex de lire dans le fichier input
 
-    while ( ( token = yylex() ) == WORD ) {
+    while ( ( token = yylex() ) != 0 ) {
+
+        if ( token == NEW_LINE ) continue;
+        if ( token != WORD ) {
+            result = ERROR_INPUT_SYNTAX;
+            break;
+        }
 
 
         // --- on regarde ce qui est à gauche ---
@@ -54,9 +61,9 @@ ErrorCode load_grammar(const char *path, Grammar *gram) {
             result = ERROR_OUT_OF_MEMORY;
             break; 
         }
-        strcpy( left, yytext );                             // expression de gauche 
+        strcpy_no_blanks( left, yytext );               // TODO : on ne vérifie pas si la règle de gauche contient un terminal ou non
 
-        if ( ( token = yylex() ) != ARROW ) {               // flèche
+        if ( ( token = yylex() ) != ARROW ) {
             free(left);
             result = ERROR_INPUT_SYNTAX;
             break;                              
@@ -70,12 +77,19 @@ ErrorCode load_grammar(const char *path, Grammar *gram) {
                 result = ERROR_INPUT_SYNTAX;
                 break;
             }
+
+
+            // --- création du symbole de droite ---
+
             char *n_right = malloc( sizeof(char) * strlen(yytext) + 1);
             if ( n_right == NULL ) { 
                 result = ERROR_OUT_OF_MEMORY; 
                 break; 
             }
-            strcpy( n_right, yytext );                          // non terminal de droite
+            strcpy_no_blanks( n_right, yytext );
+
+
+            // --- duplication du symbole de gauche ---
 
             char *n_left = malloc( sizeof(char) * strlen(left) + 1 );
             if (n_left == NULL) { 
@@ -83,9 +97,12 @@ ErrorCode load_grammar(const char *path, Grammar *gram) {
                 result = ERROR_OUT_OF_MEMORY; 
                 break; 
             }
-            strcpy( n_left, left );                             // on duplique le non terminal de gauche
+            strcpy( n_left, left );
 
-            result = add_rule( gram, n_left, n_right );         // on ajoute la règle n_left -> n_right
+
+            // --- ajout de la nouvelle règle ---
+
+            result = add_rule( gram, n_left, n_right );
             if ( result != ERROR_NONE ) { 
                 free(n_left);
                 free(n_right);
@@ -99,19 +116,25 @@ ErrorCode load_grammar(const char *path, Grammar *gram) {
 
         free(left);
         
-        if ( token != NEW_LINE ) result = ERROR_INPUT_SYNTAX;   // on n'est pas en fin de ligne: erreur
+        if ( token != NEW_LINE && token != 0 ) result = ERROR_INPUT_SYNTAX;  // on n'est pas en fin de ligne: erreur
         if ( token == 0 ) break;                                // on n'a plus de token à lire: on quitte
         if ( result != ERROR_NONE ) break;                      // on n'a pas rencontré d'erreur: on continue à lire
     }
 
     if ( result == ERROR_NONE && token != 0 && token != NEW_LINE ) result = ERROR_INPUT_SYNTAX; // si il reste des trucs à lire: erreur
-    if ( ferror(input) ) result = ERROR_FILE_IO;                                                // jsp
+    if ( ferror(input) ) result = ERROR_FILE_IO;
     fclose(input);
-    if ( result != ERROR_NONE ) { free_grammar(gram); return result; }                          // si erreur, on libère la grammaire
+    if ( result != ERROR_NONE ) {
+        free_grammar(gram);
+        return result;
+    }
 
 #ifdef DEBUG
+    printf( "\n\nloaded grammar file : %s :\n", path );
     for ( size_t i = 0; i < gram->rules_size; i++ ) {
-        printf( "%s -> %s\n",
+        printf( 
+            "[%zu] %s -> %s\n",
+            i,
             gram->rules[i].left,
             gram->rules[i].right );
     }

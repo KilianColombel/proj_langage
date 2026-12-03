@@ -7,15 +7,17 @@
 
 CC = gcc
 YY = flex
-CFLAGS = -I src -DDEBUG -MMD -MP
+CFLAGS = -I src -MMD -MP
+BUILD_DIR ?= build
+TARGET ?= prog.exe
 
 #       $(wildcard motif)
 SRC =   $(shell find src -name '*.c')
 LEX =   $(shell find src -name '*.l')
 
 #      	$(patsubst motif_initial,motif_final,liste)
-OBJ =   $(patsubst src/%.c,build/%.o,$(SRC))
-OBJ +=  $(patsubst src/%.l,build/%.yy.o,$(LEX))
+OBJ =   $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRC))
+OBJ +=  $(patsubst src/%.l,$(BUILD_DIR)/%.yy.o,$(LEX))
 
 DEP = $(OBJ:.o=.d)
 
@@ -23,12 +25,15 @@ DEP = $(OBJ:.o=.d)
 #####    autre    #####
 
 .SECONDARY:
-.PHONY: all run clean doc
+.PHONY: all dbg run clean doc
 
 
 #####   commands   #####
 
-all: prog.exe
+all: $(TARGET)
+
+dbg:
+	$(MAKE) BUILD_DIR=build/dbg TARGET=dbg_prog.exe CFLAGS="-I src -DDEBUG -MMD -MP -g -O0" all
 
 run: prog.exe
 	./prog.exe grammars/gram
@@ -37,23 +42,23 @@ doc:
 	doxygen Doxyfile
 
 clean:
-	rm -rf build prog.exe
+	rm -rf build prog.exe dbg_prog.exe
 
 
 #####    rules     #####
 
-prog.exe: $(OBJ)
+$(TARGET): $(OBJ)
 	$(CC) $^ -o $@
 
-build/%.yy.c: src/%.l
+$(BUILD_DIR)/%.yy.c: src/%.l
 	mkdir -p $(dir $@)
 	$(YY) -o $@ $<
 
-build/%.o: src/%.c
+$(BUILD_DIR)/%.o: src/%.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $< -c -o $@
 
-build/%.o: build/%.c
+$(BUILD_DIR)/%.o: $(BUILD_DIR)/%.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $< -c -o $@
 
