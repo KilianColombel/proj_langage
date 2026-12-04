@@ -23,12 +23,15 @@ typedef struct {
     size_t production_count;
 } Grammar;
 
+// Verifie si la gramaire est bien construite
 ErrorCode validate_grammar( Grammar *gram );
 
-ErrorCode validate_terminals( Grammar *gram );
-ErrorCode validate_non_terminals( Grammar *gram );
-ErrorCode validate_start_symbol( Grammar *gram );
-ErrorCode validate_productions( Grammar *gram );
+// Verifie si la chaine term appartient au terminaux
+ErrorCode validate_terminals(char *term);
+// Verifie si la chaine n_term appartient au non termiaux
+ErrorCode validate_non_terminals(char *n_term);
+// Verifie si le symbole de debut est bien le bon
+ErrorCode validate_start_symbol(char start);
 
 ErrorCode is_terminal( Grammar *gram );
 ErrorCode is_terminal_production( Grammar *gram );
