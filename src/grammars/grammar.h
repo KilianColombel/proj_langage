@@ -12,15 +12,15 @@
 typedef struct {
     char *left;
     char *right;
-} Production;
+} Rule;
 
 typedef struct {
     char *terminals;
     char *non_terminals;
     char start;
 
-    Production *productions;
-    size_t production_count;
+    Rule *rules;
+    size_t rules_size;
 } Grammar;
 
 // Verifie si la gramaire est bien construite
@@ -33,11 +33,13 @@ ErrorCode validate_non_terminals(char *n_term);
 // Verifie si le symbole de debut est bien le bon
 ErrorCode validate_start_symbol(char start);
 
-ErrorCode is_terminal( Grammar *gram );
-ErrorCode is_terminal_production( Grammar *gram );
+ErrorCode is_terminal( char c );
+ErrorCode is_terminal_production( Rule *prod );
 
 ErrorCode is_type_3( Grammar *gram );
 ErrorCode is_type_2( Grammar *gram );
 ErrorCode is_type_1( Grammar *gram );
+
+void print_grammar( Grammar *gram );
 
 #endif
