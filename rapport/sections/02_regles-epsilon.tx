@@ -1,0 +1,5 @@
+\section{Mise sous forme normale de Chomsky}
+
+\subsection{Élimination des productions vers le mot vide}
+
+La première transformation consiste à repérer les non-terminaux annulables, c'est-à-dire ceux qui peuvent produire $\epsilon$. \textcolor{red}{to be continued...}

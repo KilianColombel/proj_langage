@@ -1,5 +1,8 @@
 misc
 build
-rapport
+/rapport/*
+!/rapport/*.tex
+!/rapport/sections/
+!/rapport/figures/
 doc
 *.exe

@@ -1,0 +1,48 @@
+\section{Préliminaires}
+
+\subsection{Cadre et objectif}
+
+On souhaite transformer une grammaire quelconque en une grammaire de type 3 (régulière), linéaire à droite, quand c'est possible, par suite d'algorithmes. 
+
+Le programme doit recevoir une grammaire hors-contexte et un ensemble de mots, puis tenter de construire cette nouvelle grammaire équivalente et valider qu'elle reconnait bien les mots donnés en entrée. On considèrera alors que les deux grammaires engendrent bel et bien le même langage.
+Pour une grammaire hors-contexte quelconque, il est indécidable de déterminer si le langage engendré est régulier. On ne pourra donc pas certifier de l'impossibilité de la transformation. Ainsi, si les transformations choisies échouent, le programme s'arrête et signale un message d'erreur.
+
+Nous avons choisit d'implémenter notre programme dans le langage C, afin de nous familiariser avec des outils natifs vus en cours.
+
+\subsection{Compilation et utilisation}
+
+Un Makefile est présent et lance l'écriture des fichiers auxiliaires par flex à partir des fichiers des lexers avant de lancer la compilation par gcc. Tous les fichiers intermédiaires sont placés dans un dossier build à la racine du programme.
+
+Compiler le programme:
+\begin{lstlisting}
+make
+\end{lstlisting}
+
+Lancer le programme :
+\begin{lstlisting}
+./prog.exe <grammar-file> <words-file>
+\end{lstlisting}
+
+\textcolor{red}{expliquer le fonctionnement des fichiers intermédiaires}
+
+\subsection{Structure générale du programme}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/program.png}
+    \caption{Structure générale du programme}
+    \label{fig:structure-programme}
+\end{figure}
+
+Avant toute chose, il a fallu représenter les grammaires à l'intérieur de notre programme. \texttt{Grammar} possède un pointeur vers un tableau de règles de production \texttt{Rule}, son axiome, ses terminaux et non-terminaux sous forme de chaines de caractères. \texttt{Rule} possède deux pointeurs vers des chaines de caractères décrivant le symbole de gauche et de droite dans la règle de production. On a aussi ajouté une structure \texttt{Words}, qui contient simplement une liste de chaines de caractères.
+
+Comme mentionné précédement, le programme prend en entré deux fichier, un contenant la grammaire, et un autre contenant un ensemble de mots, en ignorant les espaces et tabulations à chaque fois. On a prit la liberté d'ajouter la possibilité de reconnaître les règles de productions écrites sous la forme \(\gamma \rightarrow \alpha \mid \beta\), en les transformant en deux règles distinctes \(\gamma \rightarrow \alpha\) et \(\gamma \rightarrow \beta\) (\(\gamma\) est un non terminal dans le cadre imposé par le sujet). Pour ce faire, nous avons écris deux lexers \texttt{words\_lexer.l} et \texttt{grammar\_lexer.l} qui implémentent respectivement les fonctions \texttt{load\_grammar} et \texttt{load\_words}.
+
+On commence par simplifier la grammaire en supprimant les règles vers \(\epsilon\), les règles unitaires et les symboles inutiles. On tente ensuite d'obtenir une grammaire équivalente linéaire à droite. \textcolor{red}{à finir}
+
+\textcolor{red}{étape des algorithmes à remplir}
+
+\textcolor{red}{étape des tests via automate à remplir}
+
+\textcolor{red}{écriture du fichier de sortie}
+

@@ -1,0 +1,33 @@
+\documentclass[11pt,a4paper]{article}
+
+\input{mise_en_page}
+
+% Informations du projet
+\newcommand{\TitreProjet}{Grammaires et Automates}
+\newcommand{\SousTitre}{Rapport de projet}
+\newcommand{\UE}{IN 520 -- Théorie des langages}
+\newcommand{\Annee}{2026--2027}
+\newcommand{\AuteurUn}{Kilian Colombel}
+\newcommand{\AuteurDeux}{Alban Vautier}
+\newcommand{\FichierLogo}{figures/UVSQ.jpg}
+
+\hypersetup{
+  pdftitle={Grammaires et automates},
+  pdfauthor={\AuteurUn}
+}
+
+\begin{document}
+\input{page_de_garde}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/01_objectif}
+\clearpage
+
+\input{sections/02_règles-epsilon}
+\newpage
+
+\end{document}

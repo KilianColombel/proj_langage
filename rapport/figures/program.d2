@@ -1,0 +1,80 @@
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: terminal
+    pad: 40
+  }
+}
+
+direction: right
+
+classes: {
+  file: {
+    shape: page
+    # icon: https://icons.d2lang.com/essentials%2F257-file.svg
+  }
+  step: {
+    style: {
+      border-radius: 8
+      font-size: 18
+    }
+  }
+  group: {
+    style: {
+      border-radius: 12
+      stroke-dash: 4
+      font-size: 24
+      bold: true
+    }
+  }
+}
+
+grammar_file: grammar file {class: file}
+words_file: words file {class: file}
+output_file: grammar output file {class: file}
+
+Program: {
+  class: group
+  direction: right
+
+  Parser: {
+    class: group
+    grammar: grammar {class: step}
+    words: words {class: step}
+  }
+
+  Simplification: {
+    class: group
+    direction: down
+    epsilon: epsilon {class: step}
+    unit: unit {class: step}
+    useless: useless {class: step}
+    epsilon -> unit
+    unit -> useless
+  }
+
+  Tests: {
+    class: group
+    direction: down
+    init: init automata {class: step}
+    tests: run word on automata {class: step}
+    init -> tests
+  }
+
+  Writer: {
+    class: group
+    grammar: grammar {class: step}
+  }
+
+  Parser.grammar -> Simplification.epsilon
+  Simplification -> Tests.init
+  Parser.words -> Tests.tests
+  Tests -> Writer
+}
+
+grammar_file -> Program.Parser.grammar
+words_file -> Program.Parser.words
+Program.Writer.grammar -> output_file
+
+# Flèches plus épaisses partout
+(** -> **)[*].style.stroke-width: 2
