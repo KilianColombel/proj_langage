@@ -75,14 +75,9 @@ ErrorCode load_words( const char *path, Words *words ) {
     }
 
 #ifdef DEBUG
-    printf( "\n\nloaded words file : %s :\n", path );
-    for ( size_t i = 0; i < words->words_size; i++ ) {
-        printf( 
-            "[%zu] %s\n",
-            i,
-            words->items[i]
-        );
-    }
+    printf( "\n" );
+    printf( "loaded words\t: %s :\n", path );
+    print_words(words);
 #endif
 
     return result;

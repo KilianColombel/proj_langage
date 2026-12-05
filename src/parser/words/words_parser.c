@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include "words_parser.h"
 
 ErrorCode add_word( Words *words, char *n_word ) {
