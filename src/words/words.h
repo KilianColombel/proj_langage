@@ -9,4 +9,6 @@ typedef struct {
     size_t words_size;
 } Words;
 
+void print_words( Words *words);
+
 #endif

@@ -249,17 +249,9 @@ ErrorCode load_grammar(const char *path, Grammar *gram) {
 
 
 #ifdef DEBUG
-    printf( "\n\nloaded grammar file : %s :\n", path );
-    for ( size_t i = 0; i < gram->rules_size; i++ ) {
-        printf( 
-            "[%zu] %s -> %s\n",
-            i,
-            gram->rules[i].left,
-            gram->rules[i].right );
-    }
-    printf( "\nterminals     : %s\n", gram->terminals     ? gram->terminals     : "(vide)" );
-    printf( "non_terminals : %s\n", gram->non_terminals ? gram->non_terminals : "(vide)" );
-    printf( "start         : %c\n", gram->start         ? gram->start         : '?' );
+    printf( "\n" );
+    printf( "loaded grammar\t: %s :\n", path );
+    print_grammar(gram);
 #endif
 
     return ERROR_NONE;

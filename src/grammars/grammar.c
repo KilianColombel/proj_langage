@@ -1,5 +1,6 @@
-#include "grammar.h"
 #include <string.h>
+#include <stdio.h>
+#include "grammar.h"
 
 ErrorCode validate_terminals(char *term) {
     int i = 0;
@@ -44,4 +45,19 @@ ErrorCode validate_grammar(Grammar *gram) {
         return err;
     }
     return ERROR_NONE;
+}
+
+void print_grammar( Grammar *gram ) {
+    for ( size_t i = 0; i < gram->rules_size; i++ ) {
+        printf( 
+            "rules[%zu]\t: %s -> %s\n",
+            i,
+            gram->rules[i].left,
+            gram->rules[i].right );
+    }
+    printf( "start\t\t: %c\n",       gram->start         ? gram->start         : '?' );
+    printf( "non_terminals\t: %s\n", gram->non_terminals ? gram->non_terminals : "(vide)" );
+    printf( "terminals\t: %s\n",     gram->terminals     ? gram->terminals     : "(vide)" );
+
+    printf( "\n" );
 }

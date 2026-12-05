@@ -16,14 +16,12 @@ int main( int argc , char **argv )
         fprintf( stderr, "could not load grammar file: %s\n", argv[1] );
         return EXIT_FAILURE;
     }
-    printf( "grammar was successfully loaded\n" );
 
     Words words;
     if ( load_words( argv[2] , &words ) != ERROR_NONE ) {
         fprintf( stderr, "could not load words file: %s\n", argv[1] );
         return EXIT_FAILURE;
     }
-    printf( "words file was successfully loaded\n" );
 
     free_grammar( &grammar );
     free_words( &words );
