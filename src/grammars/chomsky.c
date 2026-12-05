@@ -50,13 +50,16 @@ ErrorCode remove_epsilon( Grammar *gram ) {
 
     // --- suppression des règles X -> E ---
 
-    for ( size_t i = 0; i < gram->rules_size; i++) {
+    for ( size_t i = 0; i < gram->rules_size; ) {
 
         // --- règle X -> E ---
         if ( gram->rules[i].right[0] == EPSILON
+          && gram->rules[i].right[1] == '\0'
           && gram->rules[i].left[0]  != gram->start ) {
             result = rm_rule( gram, &gram->rules[i] );
             if ( result != ERROR_NONE ) return result;
+        } else {
+            i++;
         }
     }
 
@@ -72,9 +75,6 @@ ErrorCode remove_epsilon( Grammar *gram ) {
 
             size_t right_size = strlen( gram->rules[i].right );
             
-            // --- S -> E ---
-            if ( right_size == 1 && gram->rules[i].right[0] == EPSILON ) continue;
-
             // --- X -> a, a composé de non terminaux ---
             for ( size_t j = 0; j < right_size; j++ ) {
                 
@@ -89,7 +89,7 @@ ErrorCode remove_epsilon( Grammar *gram ) {
                 // --- on sait maintenant que j décrit un non terminal nullable ---
 
                 // --- nouvelle règle qu'on va construire et ajouter ---
-                char *tmp_right = malloc( right_size * sizeof(char) );
+                char *tmp_right = malloc( right_size == 1 ? 2 : right_size );
                 if ( !tmp_right ) return ERROR_OUT_OF_MEMORY;
 
                 if ( right_size == 1 ) {            // supposons X -> Y, Y nullable
