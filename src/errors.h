@@ -9,7 +9,8 @@ typedef enum {
     ERROR_LEXER_INIT,
     ERROR_NOT_TERMINAL,
     ERROR_NOT_NON_TERMINAL,
-    ERROR_START
+    ERROR_START,
+    ERROR_GRAMMAR_RR
 } ErrorCode;
 
 #endif

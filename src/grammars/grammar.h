@@ -39,6 +39,8 @@ ErrorCode is_terminal_production( Rule *prod );
 ErrorCode is_type_3( Grammar *gram );
 ErrorCode is_type_2( Grammar *gram );
 ErrorCode is_type_1( Grammar *gram );
+// Regarde si la grammaire est conformer au regles enoncé dans le sujet (recursive droite)
+ErrorCode is_right_recursive( Grammar *gram );
 
 void print_grammar( Grammar *gram );
 
