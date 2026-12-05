@@ -52,25 +52,26 @@ ErrorCode is_right_recursive( Grammar *gram ) {
     bool E_present = false;
     bool S_present = false;
 
-    int cmpt_term_left = 0;
-
-    int cmpt_term_right = 0;
-    int cmpt_n_term_right = 0;
-
     /* --- Parcours de tout la grammaire ligne par ligne --- */
     for ( size_t i = 0; i < gram->rules_size; i++ ) {
         int x = 0;
 
         /* --- Verification des epsilon --- */
-        // le '!' sert a car strcmp renvoie 0 quand il est vrai
+
+        // CAS S -> E   | permet de validé la presence du mots null 
         if ((!strcmp(gram->rules[i].left, "S") && !strcmp(gram->rules[i].right, "E"))) E_present = true;
+
+        // CAS X -> S   | permet de validé la presence de l'axiome dans la partie droite
+        if (strchr(gram->rules[i].right, 'S')) S_present = true;
+
+        // Verification final de la regle
+        if (E_present == true && S_present == true) return ERROR_GRAMMAR_RR;
+
 
         /* --- Verification partie gauche --- */
         if (strlen(gram->rules[i].left) != 1 || !strchr(NON_TERMINALS, gram->rules[i].left[0])) return ERROR_GRAMMAR_RR;
-
-        /* --- Verification des epsilon --- */
-        if (gram->rules[i].right[x] == 'S') S_present = true;
-            
+          
+        
         /* --- Verification partie droit --- */
         if (strlen(gram->rules[i].right) > 2 || strlen(gram->rules[i].right) == 0 ) return ERROR_GRAMMAR_RR;
 
@@ -127,9 +128,6 @@ ErrorCode is_right_recursive( Grammar *gram ) {
             (strcmp(gram->rules[i].left, "S") && !strcmp(gram->rules[i].right, "E"))
             || gram->rules[i].right[0] == '\0'
         ) return ERROR_GRAMMAR_RR;
-
-        /* --- Verification des epsilon --- */
-        if (E_present == true && S_present == true) return ERROR_GRAMMAR_RR;
         
     }
     return ERROR_NONE;
