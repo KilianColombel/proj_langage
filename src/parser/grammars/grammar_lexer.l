@@ -128,6 +128,125 @@ ErrorCode load_grammar(const char *path, Grammar *gram) {
         free_grammar(gram);
         return result;
     }
+    
+    char start = '\0';
+    size_t taille_term = 0;
+    char *term = NULL;
+    size_t taille_n_term = 0;
+    char *n_term = NULL;
+
+    for ( size_t i = 0; i < gram->rules_size; i++ ) {
+        int x = 0;
+        while(gram->rules[i].left[x] != '\0') {
+            if (start == '\0' && gram->rules[i].left[x] == 'S') start = gram->rules[i].left[x];
+
+            //     CAS NULL                  AUTRE CAS                                 Verifie qu'il est terminal
+            if ((term == NULL || !strchr(term, gram->rules[i].left[x])) && strchr(TERMINALS, gram->rules[i].left[x])) {
+
+
+                // augmentation de la taille de la liste des terminaux 
+                // (passage par une variable temporaire pour géré les erreur)
+                char *tmp = realloc(term, taille_term + 2);
+                if (tmp == NULL) {
+                    free(n_term);
+                    free(term);
+                    free_grammar(gram);
+                    return ERROR_OUT_OF_MEMORY; 
+                }
+
+
+                // Affecation de la nouvelle valeur
+                term = tmp;
+                term[taille_term] = gram->rules[i].left[x];
+                term[taille_term + 1] = '\0';
+                taille_term++;
+
+            }
+
+
+            //           CAS NULL                  AUTRE CAS                                    Verifie qu'il est non terminal
+            else if ((n_term == NULL || !strchr(n_term, gram->rules[i].left[x])) && strchr(NON_TERMINALS, gram->rules[i].left[x])) {
+
+
+                // augmentation de la taille de la liste des terminaux 
+                // (passage par une variable temporaire pour géré les erreur)
+                char *tmp = realloc(n_term, taille_n_term + 2);
+                if (tmp == NULL) {
+                    free(term);
+                    free(n_term);
+                    free_grammar(gram);
+                    return ERROR_OUT_OF_MEMORY; 
+                }
+
+
+                // Affecation de la nouvelle valeur
+                n_term = tmp;
+                n_term[taille_n_term] = gram->rules[i].left[x];
+                n_term[taille_n_term + 1] = '\0';
+                taille_n_term++;
+
+            }
+            x++;
+
+        }
+        x = 0;
+        while(gram->rules[i].right[x] != '\0') {
+
+            //     CAS NULL                  AUTRE CAS                                 Verifie qu'il est terminal
+            if ((term == NULL || !strchr(term, gram->rules[i].right[x])) && strchr(TERMINALS, gram->rules[i].right[x])) {
+
+
+                // augmentation de la taille de la liste des terminaux 
+                // (passage par une variable temporaire pour géré les erreur)
+                char *tmp = realloc(term, taille_term + 2);
+                if (tmp == NULL) {
+                    free(n_term);
+                    free(term);
+                    free_grammar(gram);
+                    return ERROR_OUT_OF_MEMORY; 
+                }
+
+
+                // Affecation de la nouvelle valeur
+                term = tmp;
+                term[taille_term] = gram->rules[i].right[x];
+                term[taille_term + 1] = '\0';
+                taille_term++;
+
+            }
+
+
+            //           CAS NULL                  AUTRE CAS                                    Verifie qu'il est non terminal 
+            else if ((n_term == NULL || !strchr(n_term, gram->rules[i].right[x])) && strchr(NON_TERMINALS, gram->rules[i].right[x])) {
+
+
+                // augmentation de la taille de la liste des terminaux 
+                // (passage par une variable temporaire pour géré les erreur)
+                char *tmp = realloc(n_term, taille_n_term + 2);
+                if (tmp == NULL) {
+                    free(term);
+                    free(n_term);
+                    free_grammar(gram);
+                    return ERROR_OUT_OF_MEMORY; 
+                }
+
+
+                // Affecation de la nouvelle valeur
+                n_term = tmp;
+                n_term[taille_n_term] = gram->rules[i].right[x];
+                n_term[taille_n_term + 1] = '\0';
+                taille_n_term++;
+
+            }
+            x++;
+        }
+    }
+    
+    // Ajout des terminaux, non_terminaux, start dans la structure de la gramaire 
+    gram->terminals = term;
+    gram->non_terminals = n_term;
+    gram->start = start;
+
 
 #ifdef DEBUG
     printf( "\n\nloaded grammar file : %s :\n", path );
@@ -138,6 +257,9 @@ ErrorCode load_grammar(const char *path, Grammar *gram) {
             gram->rules[i].left,
             gram->rules[i].right );
     }
+    printf( "\nterminals     : %s\n", gram->terminals     ? gram->terminals     : "(vide)" );
+    printf( "non_terminals : %s\n", gram->non_terminals ? gram->non_terminals : "(vide)" );
+    printf( "start         : %c\n", gram->start         ? gram->start         : '?' );
 #endif
 
     return ERROR_NONE;
