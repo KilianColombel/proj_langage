@@ -4,6 +4,8 @@
 #include "parser/grammars/grammar_parser.h"
 #include "parser/words/words_parser.h"
 
+#include "grammars/chomsky.h"
+
 int main( int argc , char **argv )
 {
     if ( argc != 3 ) {
@@ -17,6 +19,8 @@ int main( int argc , char **argv )
         return EXIT_FAILURE;
     }
 
+    remove_epsilon( &grammar );
+
     Words words;
     if ( load_words( argv[2] , &words ) != ERROR_NONE ) {
         fprintf( stderr, "could not load words file: %s\n", argv[1] );
@@ -26,4 +30,13 @@ int main( int argc , char **argv )
     free_grammar( &grammar );
     free_words( &words );
     return EXIT_SUCCESS;
+}
+
+
+ErrorCode tests( Grammar *gram ) {
+    ErrorCode result = ERROR_NONE;
+
+    result = remove_epsilon( gram );
+
+    return result;
 }

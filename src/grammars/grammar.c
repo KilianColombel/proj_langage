@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "grammar.h"
 
 ErrorCode validate_terminals(char *term) {
@@ -45,6 +46,72 @@ ErrorCode validate_grammar(Grammar *gram) {
         return err;
     }
     return ERROR_NONE;
+}
+
+ErrorCode add_rule( Grammar *gram, char *left, char *right ) {
+    if ( !gram || !left || !right ) {
+        return ERROR_NULL_POINTER;
+    }
+
+    Rule n_rule = {left, right};
+
+    Rule *n_rules = realloc(
+        gram->rules,
+        ( gram->rules_size + 1 ) * sizeof(Rule)
+    );
+
+    if ( n_rules == NULL ) {
+        return ERROR_OUT_OF_MEMORY;
+    }
+
+    gram->rules = n_rules;
+    gram->rules[ gram->rules_size++ ] = n_rule;
+
+    return ERROR_NONE;
+}
+
+ErrorCode rm_rule( Grammar *gram, Rule *rule ) {
+    if ( !gram || !rule ) {
+        return ERROR_NULL_POINTER;
+    }
+
+    for ( size_t i = 0; i < gram->rules_size; i++ ) { // chercher la règle
+        if ( &gram->rules[i] != rule ) {
+            continue;
+        }
+
+        free( gram->rules[i].left );
+        free( gram->rules[i].right );
+
+        for ( size_t j = i; j + 1 < gram->rules_size; j++ ) { // déplacer les règles suivantes
+            gram->rules[j] = gram->rules[ j + 1 ];
+        }
+        gram->rules_size--;
+
+        return ERROR_NONE;
+    }
+
+    return ERROR_RULE_NOT_FOUND;
+}
+
+int rule_exists(Grammar *gram, char *left, char *right) {
+    for (size_t i = 0; i < gram->rules_size; i++) {
+        if (strcmp(gram->rules[i].left,  left ) == 0
+         && strcmp(gram->rules[i].right, right) == 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+void free_grammar( Grammar *gram ) {
+    for ( size_t i = 0; i < gram->rules_size; i++ ) {
+        free( gram->rules[i].left );
+        free( gram->rules[i].right );
+    }
+    free( gram->rules );
+    *gram = (Grammar){0};
 }
 
 void print_grammar( Grammar *gram ) {

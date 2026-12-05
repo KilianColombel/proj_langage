@@ -1,3 +1,6 @@
-S -> E | X
-S -> a
-X -> aXa | E
+S -> ABC | AA | aS | X
+A -> E | aA
+B -> C | b
+C -> E | cC
+X -> Y | xX
+Y -> A | y

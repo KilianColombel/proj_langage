@@ -4,11 +4,18 @@
 #include <stddef.h>
 #include "errors.h"
 
+/** 
+ * @brief Ensemble de mots stockés dans un tableau de chaînes de caractères  
+ */
 typedef struct {
-    char **items;
-    size_t words_size;
+    char **items;           /**< Tableau des mots               */
+    size_t words_size;      /**< Nombre de mots dans le tableau */
 } Words;
 
+/**
+ * @brief Affiche les mots du tableau
+ * @param words Mots à afficher
+ */
 void print_words( Words *words);
 
 #endif
