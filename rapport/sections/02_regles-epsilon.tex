@@ -1,0 +1,36 @@
+\section{Mise sous forme normale de Chomsky}
+
+Pour la transformation des grammaires en forme normale de Chomsky, nous devons nous restreindre aux grammaires algébriques (type 2).
+
+\subsection{Élimination des \(\varepsilon\)-règles}
+
+La première transformation consiste à repérer les non-terminaux nullables, c'est-à-dire ceux qui peuvent produire $\varepsilon$ par une suite de relations \(X \rightarrow^+ \varepsilon\).
+
+Rappel:
+\begin{itemize}
+    \item si \(X \rightarrow \varepsilon\) alors \(X\) est nullable
+    \item si \(X \rightarrow Y_1Y_2 \ldots Y_k, \forall i \in [\![1, k]\!], Y_i\) nullable, alors \(X\) est nullable
+\end{itemize}
+
+Le principe de l'algorithme va donc être de parcourir les règles de la grammaire et de marquer comme nullables celles qui respectent les règles ci-dessus, jusqu'à ce qu'il n'y ait plus de changement, puis de remplacer les autres règles composées de règles nullables par les combinaisons possibles.
+
+Déroulé de l'algorithme:
+\begin{enumerate}
+    \item \(\forall X \in V\) nullable, on marque \(X\) comme nullable. On recommence à parcourir les règles jusqu'à ce qu'il n'y ait plus de changement.
+    \item \(\forall X \in V\setminus\{S\}, X \rightarrow \varepsilon\), on supprime la règle \(X \rightarrow \varepsilon\). 
+    \item \(\forall Y \in V, Y \rightarrow \alpha X \beta, X\) nullable, on ajoute \(Y \rightarrow \alpha \beta\) à \(P\), à condition que \(\alpha \beta \ne \varepsilon\). On recommence pour la règle \(Y \rightarrow \alpha \beta\) jusqu'à ce que les membres de droite ne contiennent plus de non-terminaux nullables.
+\end{enumerate}
+
+\subsection{Élimination des règles unitaires}
+
+La seconde transformation consiste à repérer les règles de la forme \(X \rightarrow^+ Y\), avec \(X \rightarrow^+ Y\) une chaine de règles unitaires (\(X \rightarrow^+ Y = X \rightarrow X_1 \rightarrow X_2 \rightarrow \ldots \rightarrow X_{n-1} \rightarrow Y\)) et \(Y \rightarrow \alpha\) où \(\alpha\) n'est pas un unique non-terminal. Le principe de l'algorithme va être de parcourir les règles unitaires jusqu'à atteindre une règle non unitaire. Mettons \(X \rightarrow^+ Y, Y \rightarrow \alpha, \alpha \notin V\), alors on ajoute \(X \rightarrow \alpha\) aux règles de production de la grammaire.
+
+Déroulé de l'algorithme:
+\begin{enumerate}
+    \item \(\forall X \rightarrow Y \in \mathcal{P}\), on marque \(Y\) comme visité puis on parcourt les règles de \(Y\):
+    \item \begin{itemize}
+        \item Si \(\forall Y \rightarrow Z \in \mathcal{P},\) on marque \(Z\) puis on parcourt ses règles
+        \item Sinon, \(\forall Y \rightarrow \alpha \in \mathcal{P} \) : on ajoute \(X \rightarrow \alpha\) à \(\mathcal{P}\)
+    \end{itemize}
+    \item On retire \(X \rightarrow Y\) de \(\mathcal{P}\)
+\end{enumerate}
