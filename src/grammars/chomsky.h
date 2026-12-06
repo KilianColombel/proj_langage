@@ -18,4 +18,6 @@ ErrorCode to_cnf( Grammar *gram );
  */
 ErrorCode remove_epsilon( Grammar *gram );
 
+ErrorCode remove_unit( Grammar *gram );
+
 #endif

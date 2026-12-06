@@ -20,6 +20,7 @@ int main( int argc , char **argv )
     }
 
     remove_epsilon( &grammar );
+    remove_unit( &grammar );
 
     Words words;
     if ( load_words( argv[2] , &words ) != ERROR_NONE ) {

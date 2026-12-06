@@ -193,6 +193,14 @@ int rule_exists(Grammar *gram, char *left, char *right) {
     return 0;
 }
 
+int is_unit_rule( Rule *rule ) {
+    if ( !rule || !rule->right ) {
+        return 0;
+    }
+
+    return strlen(rule->right) == 1 && strchr(NON_TERMINALS, rule->right[0]) != NULL;
+}
+
 void free_grammar( Grammar *gram ) {
     for ( size_t i = 0; i < gram->rules_size; i++ ) {
         free( gram->rules[i].left );

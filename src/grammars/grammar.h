@@ -96,7 +96,12 @@ ErrorCode rm_rule( Grammar *gram, Rule *rule );
  * 
  * 
  */
-int rule_exists(Grammar *gram, char *left, char *right);
+int rule_exists( Grammar *gram, char *left, char *right );
+
+/**
+ * 
+ */
+int is_unit_rule( Rule *rule );
 
 /**
  * @brief Libère la mémoire allouée pour la grammaire
