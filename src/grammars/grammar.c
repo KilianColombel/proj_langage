@@ -54,7 +54,6 @@ ErrorCode is_right_recursive( Grammar *gram ) {
 
     /* --- Parcours de tout la grammaire ligne par ligne --- */
     for ( size_t i = 0; i < gram->rules_size; i++ ) {
-        int x = 0;
 
         /* --- Verification des epsilon --- */
 
