@@ -152,3 +152,4 @@ LinearCode get_linearity_type3( Grammar *gram ) {
     }
     return actual_linearity;
 }
+
