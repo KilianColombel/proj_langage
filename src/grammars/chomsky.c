@@ -197,7 +197,7 @@ ErrorCode remove_unit( Grammar *gram ) { // TODO algorithme de floyd warshall ??
 
     // --- on supprime les règles unitaires ---
     size_t i = 0;
-    while ( i < rules_size ) {
+    while ( i < gram->rules_size ) {
         Rule *rule = &gram->rules[i];
 
         if ( is_unit_rule( rule ) ) {
