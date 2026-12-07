@@ -18,7 +18,11 @@ ErrorCode remove_epsilon( Grammar *gram ) {
     do {
         changed = 0;
         for ( size_t i = 0; i < gram->rules_size; i++ ) {
-            int left_index = gram->rules[i].left[0] - 'A';
+            Rule *rule  = &gram->rules[i];
+            char *left  = rule->left;
+            char *right = rule->right;
+
+            int left_index = left[0] - 'A';
 
             // --- règle X -> A, avec X déjà nullable ---
             if ( nullables[ left_index ] ) {
@@ -26,8 +30,7 @@ ErrorCode remove_epsilon( Grammar *gram ) {
             }
             
             // --- règle X -> E ---
-            if ( gram->rules[i].right[0] == EPSILON &&
-                 gram->rules[i].right[1] == '\0' ) {
+            if ( right[0] == EPSILON && right[1] == '\0' ) {
                 nullables[ left_index ] = 1;
                 changed = 1;
                 continue;
@@ -35,7 +38,7 @@ ErrorCode remove_epsilon( Grammar *gram ) {
 
             // --- règle X -> Y_1Y_2...Y_k, Y_i nullables ---
             int nullable = 1;
-            for ( char *iter = gram->rules[i].right; *iter != '\0'; iter++ ) {
+            for ( char *iter = right; *iter != '\0'; iter++ ) {
                 if ( *iter < 'A' || *iter > 'Z' || !nullables[ *iter - 'A' ] ) {
                     nullable = 0;
                     break;
@@ -51,16 +54,17 @@ ErrorCode remove_epsilon( Grammar *gram ) {
     // --- suppression des règles X -> E ---
     size_t i = 0;
     while ( i < gram->rules_size ) {
+        Rule *rule  = &gram->rules[i];
+        char *left  = rule->left;
+        char *right = rule->right;
 
         // --- règle X -> E ---
-        if ( gram->rules[i].right[0] == EPSILON
-          && gram->rules[i].right[1] == '\0'
-          && gram->rules[i].left[0]  != gram->start ) {
-            result = rm_rule( gram, &gram->rules[i] );
+        if ( right[0] == EPSILON && right[1] == '\0' && left[0]  != gram->start ) {
+            result = rm_rule( gram, rule );
             if ( result != ERROR_NONE ) return result;
-        } else {
-            i++;
-        }
+        } 
+
+        else i++;
     }
 
 
@@ -72,8 +76,9 @@ ErrorCode remove_epsilon( Grammar *gram ) {
         changed = 0;
         rules_size = gram->rules_size;
         for ( size_t i = last_index; i < rules_size; i++ ) {
-            char *left =  gram->rules[i].left;
-            char *right = gram->rules[i].right;
+            Rule *rule  = &gram->rules[i];
+            char *left  = rule->left;
+            char *right = rule->right;
 
             size_t right_size = strlen( right );
             
@@ -140,8 +145,9 @@ ErrorCode remove_unit( Grammar *gram ) { // TODO algorithme de floyd warshall ??
     size_t rules_size = gram->rules_size;
     for ( size_t i = 0; i < rules_size; i++ ) {
         if ( !is_unit_rule( &gram->rules[i] ) ) continue;       // on ignore les règles non unitaires
-        
-        char *left =  gram->rules[i].left;
+
+        Rule *rule  = &gram->rules[i];
+        char *left  = gram->rules[i].left;
         char *right = gram->rules[i].right;
 
         int unit[26] = {0};
@@ -153,33 +159,37 @@ ErrorCode remove_unit( Grammar *gram ) { // TODO algorithme de floyd warshall ??
         int found;
         do {
             found = 0;
-        for ( size_t j = 0; j < rules_size; j++ ) {
-            Rule *rule = &gram->rules[j];
-            char tmp_left =  rule->left[0];
-            char tmp_right = rule->right[0];
+            for ( size_t j = 0; j < rules_size; j++ ) {
+                Rule *tmp_rule = &gram->rules[j];
+                char tmp_left  = tmp_rule->left[0];
+                char tmp_right = tmp_rule->right[0];
 
-            if ( !unit[ tmp_left - 'A' ] || !is_unit_rule( rule ) ) continue;    // pas une règle unitaire, on passe
-            
-            int target = tmp_right - 'A';
-            if ( !unit[target] ) {
-                unit[target] = 1;
-                found = 1;
+                if ( !unit[ tmp_left - 'A' ] || !is_unit_rule( tmp_rule ) ) continue;    // pas une règle unitaire, on passe
+                
+                int target = tmp_right - 'A';
+                if ( !unit[target] ) {
+                    unit[target] = 1;
+                    found = 1;
+                }
             }
-        }
         } while ( found );
 
+
         // --- on recopie les règles non unitaires des symboles marqués ---
+
         for ( size_t j = 0; j < rules_size; j++ ) {
-            Rule *rule = &gram->rules[j];
+            Rule *tmp_rule  = &gram->rules[j];
+            char *tmp_left  = tmp_rule->left;
+            char *tmp_right = tmp_rule->right;
 
-            if ( !unit[ rule->left[0] - 'A' ] ) continue;   // on passe les règles qui n'amènent pas sur une règle unitaire 
-            if ( is_unit_rule(rule) ) continue;             // on recopie pas une règle unitaire
-            if ( rule->right[0] == EPSILON && rule->right[1] == '\0' && left[0] != gram->start ) continue;
+            if ( !unit[ tmp_left[0] - 'A' ] ) continue;                         // on ignore les dont règles le membre gauche n'est pas marqué
+            if ( is_unit_rule( tmp_rule ) ) continue;                           // on ne recopie pas une règle unitaire
+            if ( tmp_right[0] == EPSILON && left[0] != gram->start ) continue;  // on ne recopie pas S -> E
 
-            if ( rule_exists( gram, left, rule->right ) ) continue;
+            if ( rule_exists( gram, left, tmp_right ) ) continue;
 
             char *new_left  = strdup( left );
-            char *new_right = strdup( rule->right );
+            char *new_right = strdup( tmp_right );
             if ( !new_left || !new_right ) {
                 free( new_left );
                 free( new_right );
@@ -195,7 +205,9 @@ ErrorCode remove_unit( Grammar *gram ) { // TODO algorithme de floyd warshall ??
         }
     }
 
+
     // --- on supprime les règles unitaires ---
+
     size_t i = 0;
     while ( i < gram->rules_size ) {
         Rule *rule = &gram->rules[i];
@@ -209,6 +221,117 @@ ErrorCode remove_unit( Grammar *gram ) { // TODO algorithme de floyd warshall ??
 
 #ifdef DEBUG
     printf( "removed unit rules from grammar:\n" );
+    print_grammar( gram );
+#endif
+
+    return result;
+}
+
+ErrorCode remove_useless( Grammar *gram ) {
+    if ( !gram ) return ERROR_NULL_POINTER;
+
+    ErrorCode result = ERROR_NONE;
+
+
+    // --- repérage des non terminaux non productifs ---
+
+    int changed;
+    int producing[26] = {0};
+    do {
+        changed = 0;
+
+        for ( size_t i = 0; i < gram->rules_size; i++ ) {
+            Rule *rule  = &gram->rules[i];
+            char *left  = rule->left;
+            char *right = rule->right;
+
+            if ( producing[ left[0] - 'A' ] ) continue;                     // X -> ... , X produit
+
+            int found = 0;
+            for ( char *c = right; *c != '\0'; c++ ) {
+                if ( !is_terminal( *c ) && !producing[ *c - 'A' ] ) {       // X -> aYb, Y ne produit pas : X ne produit pas
+                    found = 1;
+                    break;
+                }
+            }
+            if ( !found ) {
+                producing[ left[0] - 'A' ] = 1;
+                changed = 1;
+            }
+        }
+    } while( changed );
+
+
+    // --- on supprimes les règles non productives ---
+
+    size_t i = 0;
+    while ( i < gram->rules_size ) {
+        Rule *rule = &gram->rules[i];
+        char *left  = rule->left;
+        char *right = rule->right;
+
+        int useful = producing[ left[0] - 'A' ];
+
+        if ( useful && right[0] != EPSILON ) {
+            for ( char *c = right; *c != '\0'; c++ ) {
+                if ( !is_terminal( *c ) && !producing[ *c - 'A' ] ) {       // X -> aYb, Y ne produit pas : X ne produit pas
+                    useful = 0;
+                    break;
+                }
+            }
+        } else ;
+
+        if ( !useful ) {                                    // on supprime la règle inutile ( ne produisant pas )
+            result = rm_rule(gram, rule);
+            if ( result != ERROR_NONE ) return result;
+        }
+
+        else i++;
+    }
+
+
+    // --- on repère les non terminaux inateignables ---
+
+    int reachable[26] = {0};
+    reachable[ gram->start - 'A' ] = 1;
+    do {
+        changed = 0;
+
+        for ( size_t i = 0; i < gram->rules_size; i++ ) {
+            Rule *rule  = &gram->rules[i];
+            char *left  = rule->left;
+            char *right = rule->right;
+
+            if ( !reachable[ left[0] - 'A' ] ) continue;            // on n'a pas encore rencontré X
+
+            for ( char *c = right; *c != '\0'; c++ ) {
+                if ( !is_terminal( *c ) && !reachable[ *c - 'A' ] ) {
+                    reachable[ *c - 'A' ] = 1;                      // on rencontre un non terminal et on le marque
+                    changed = 1;
+                }
+            }
+        }
+    } while( changed );
+
+
+    // --- on supprime les règles inaccessibles --- 
+
+    i = 0;
+    while ( i < gram->rules_size ) {
+        Rule *rule = &gram->rules[i];
+        char *left  = rule->left;
+        char *right = rule->right;
+
+        if ( !reachable[ left[0] - 'A'] ) {
+            result = rm_rule(gram, rule);
+            if (result != ERROR_NONE) return result;
+        } 
+        
+        else i++;
+    }
+
+#ifdef DEBUG
+    printf( "removed useless rules from grammar:\n" );
     print_grammar( gram );
 #endif
 

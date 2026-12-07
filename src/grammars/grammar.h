@@ -62,7 +62,7 @@ ErrorCode validate_non_terminals(char *n_term);
  */
 ErrorCode validate_start_symbol(char start);
 
-ErrorCode is_terminal( char c );
+int is_terminal( char c );
 ErrorCode is_terminal_production( Rule *prod );
 
 ErrorCode is_type_3( Grammar *gram );

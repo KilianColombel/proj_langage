@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "parser/grammars/grammar_parser.h"
 #include "parser/words/words_parser.h"
@@ -21,6 +22,7 @@ int main( int argc , char **argv )
 
     remove_epsilon( &grammar );
     remove_unit( &grammar );
+    remove_useless( &grammar );
 
     Words words;
     if ( load_words( argv[2] , &words ) != ERROR_NONE ) {
@@ -31,13 +33,4 @@ int main( int argc , char **argv )
     free_grammar( &grammar );
     free_words( &words );
     return EXIT_SUCCESS;
-}
-
-
-ErrorCode tests( Grammar *gram ) {
-    ErrorCode result = ERROR_NONE;
-
-    result = remove_epsilon( gram );
-
-    return result;
 }

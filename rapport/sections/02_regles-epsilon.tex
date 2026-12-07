@@ -2,7 +2,7 @@
 
 Pour la transformation des grammaires en forme normale de Chomsky, nous devons nous restreindre aux grammaires algébriques (type 2).
 
-\subsection{Élimination des \(\varepsilon\)-règles}
+\subsection{Elimination des \(\varepsilon\)-règles}
 
 La première transformation consiste à repérer les non-terminaux nullables, c'est-à-dire ceux qui peuvent produire $\varepsilon$ par une suite de relations \(X \rightarrow^+ \varepsilon\).
 
@@ -21,7 +21,7 @@ Déroulé de l'algorithme:
     \item \(\forall Y \in V, Y \rightarrow \alpha X \beta, X\) nullable, on ajoute \(Y \rightarrow \alpha \beta\) à \(P\), à condition que \(\alpha \beta \ne \varepsilon\). On recommence pour la règle \(Y \rightarrow \alpha \beta\) jusqu'à ce que les membres de droite ne contiennent plus de non-terminaux nullables.
 \end{enumerate}
 
-\subsection{Élimination des règles unitaires}
+\subsection{Elimination des règles unitaires}
 
 La seconde transformation consiste à repérer les règles de la forme \(X \rightarrow^+ Y\), avec \(X \rightarrow^+ Y\) une chaine de règles unitaires (\(X \rightarrow^+ Y = X \rightarrow X_1 \rightarrow X_2 \rightarrow \ldots \rightarrow X_{n-1} \rightarrow Y\)) et \(Y \rightarrow \alpha\) où \(\alpha\) n'est pas un unique non-terminal. Le principe de l'algorithme va être de parcourir les règles unitaires jusqu'à atteindre une règle non unitaire. Mettons \(X \rightarrow^+ Y, Y \rightarrow \alpha, \alpha \notin V\), alors on ajoute \(X \rightarrow \alpha\) aux règles de production de la grammaire.
 
@@ -34,3 +34,5 @@ Déroulé de l'algorithme:
     \end{itemize}
     \item On retire \(X \rightarrow Y\) de \(\mathcal{P}\)
 \end{enumerate}
+
+\subsection{Elimination des règles inutiles}

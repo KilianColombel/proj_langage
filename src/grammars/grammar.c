@@ -135,6 +135,15 @@ ErrorCode is_right_recursive( Grammar *gram ) {
     return ERROR_NONE;
 }
 
+int is_terminal( char c ) {
+    if ( strchr( TERMINALS, c ) ) {
+        return 1;
+    }
+    if ( c == EPSILON ) return 1;
+
+    return 0;
+}
+
 
 ErrorCode add_rule( Grammar *gram, char *left, char *right ) {
     if ( !gram || !left || !right ) {
@@ -158,24 +167,58 @@ ErrorCode add_rule( Grammar *gram, char *left, char *right ) {
     return ERROR_NONE;
 }
 
+ErrorCode update_non_terminals( Grammar *gram ) {
+    ErrorCode result = ERROR_NONE;
+
+    int used[26] = {0};
+    used[ gram->start - 'A' ] = 1; // on conserve toujours l'axiome
+
+
+    // --- repérage des règles X -> ... ---
+    for ( size_t i = 0; i < gram->rules_size; i++ ) {
+        Rule *rule  = &gram->rules[i];
+        char *left  = rule->left;
+        used[ left[0] - 'A' ] = 1;
+    }
+
+    // --- suppression des symboles non repérés ---
+    size_t index = 0;
+    for ( int i = 0; i < 26; i++ ) {
+        if ( used[i] ) {
+            char new_char = 'A' + i;
+            gram->non_terminals[ index ] = new_char;
+            index++;
+        }
+    }
+    gram->non_terminals[index] = '\0';
+
+    return result;
+}
+
 ErrorCode rm_rule( Grammar *gram, Rule *rule ) {
     if ( !gram || !rule ) {
         return ERROR_NULL_POINTER;
     }
 
-    for ( size_t i = 0; i < gram->rules_size; i++ ) { // chercher la règle
-        if ( &gram->rules[i] != rule ) {
-            continue;
-        }
+    // --- on cherche la règle à supprimer ---
+    for ( size_t i = 0; i < gram->rules_size; i++ ) { 
+        Rule *tmp_rule  = &gram->rules[i];
+        
+        if ( tmp_rule != rule ) continue;
+        
+        char *left  = tmp_rule->left;
+        char *right = tmp_rule->right;
 
-        free( gram->rules[i].left );
-        free( gram->rules[i].right );
+        free( left );
+        free( right );
 
-        for ( size_t j = i; j + 1 < gram->rules_size; j++ ) { // déplacer les règles suivantes
+        // --- on déplace les règles suivantes ---
+        for ( size_t j = i; j + 1 < gram->rules_size; j++ ) { 
             gram->rules[j] = gram->rules[ j + 1 ];
         }
         gram->rules_size--;
-
+        
+        update_non_terminals( gram );
         return ERROR_NONE;
     }
 
