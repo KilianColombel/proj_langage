@@ -1,0 +1,27 @@
+\section{Mise sous forme récursive droite}
+ 
+Pour la transformation des grammaires en grammaires récursives droites, nous devons nous restreindre aux grammaires régulières (type 3), qu'elles soient linéaires droites ou linéaires gauches.
+ 
+\subsection{Passage d'une grammaire linéaire gauche à une grammaire linéaire droite}
+ 
+La première transformation consiste à ramener une grammaire linéaire gauche à une grammaire linéaire droite équivalente.
+ 
+Rappel:
+\begin{itemize}
+    \item une grammaire est linéaire gauche si toutes ses règles sont de la forme \(A \rightarrow Bw\) ou \(A \rightarrow w\), avec \(A, B \in V\) et \(w \in \Sigma^*\)
+    \item une grammaire est linéaire droite si toutes ses règles sont de la forme \(A \rightarrow wB\) ou \(A \rightarrow w\), avec \(A, B \in V\) et \(w \in \Sigma^*\)
+\end{itemize}
+ 
+Le principe de l'algorithme va être d'inverser le sens de lecture des règles : la règle \(A \rightarrow Bw\) devient \(B' \rightarrow wA'\), c'est-à-dire qu'après avoir lu un mot de \(B\), en lisant \(w\), on a lu un mot de \(A\). Le mot commence alors par une règle sans non-terminal, d'où un nouvel axiome \(S'\), et se termine lorsqu'on a lu un mot de l'ancien axiome \(S\), dont la copie est notée \(S_f\).
+ 
+Déroulé de l'algorithme:
+\begin{enumerate}
+    \item On crée une nouvelle grammaire dont les non-terminaux sont les copies \(X'\) de chaque \(X \in V \setminus \{S\}\), et la copie \(S_f\) de l'ancien axiome \(S\).
+    \item On ajoute un nouveau non-terminal \(S'\), distinct de \(S_f\), qui sera l'axiome de la nouvelle grammaire.
+    \item \(\forall A \rightarrow w \in \mathcal{P}\), avec \(w \in \Sigma^*\), on ajoute \(S' \rightarrow wA'\). Pour \(w = \varepsilon\), c'est-à-dire \(A \rightarrow \varepsilon\), on ajoute \(S' \rightarrow A'\).
+    \item \(\forall A \rightarrow Bw \in \mathcal{P}\), avec \(B \in V\) et \(w \in \Sigma^*\), on ajoute \(B' \rightarrow wA'\).
+    \item On ajoute \(S_f \rightarrow \varepsilon\).
+    \item On renomme \(S'\) en \(S\), chaque copie \(X'\) en \(X\), et \(S_f\) en un non-terminal inutilisé de la grammaire.
+\end{enumerate}
+ 
+Attention : dans les étapes 3 et 4, si \(A\) ou \(B\) est l'ancien axiome \(S\), sa copie est \(S_f\) et non \(S'\). Par exemple, \(S \rightarrow Xb\) donne \(X' \rightarrow bS_f\), et non \(X' \rightarrow bS'\).

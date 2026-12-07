@@ -16,6 +16,7 @@ typedef enum {
     ERROR_NULL_POINTER,
     ERROR_NOT_TYPE_2,
     ERROR_RULE_NOT_FOUND,
+    ERROR_LINEAR,
 } ErrorCode;
 
 #endif
