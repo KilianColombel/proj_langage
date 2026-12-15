@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "right_recursive.h"
 
 ErrorCode is_right_recursive( Grammar *gram ) {

@@ -9,6 +9,7 @@
  */
 typedef struct {
     char **items;           /**< Tableau des mots               */
+    int *is_recognized;     /**< Le mot est reconnu ou non      */
     size_t words_size;      /**< Nombre de mots dans le tableau */
 } Words;
 

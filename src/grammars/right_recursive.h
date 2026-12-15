@@ -28,11 +28,6 @@ ErrorCode is_right_recursive( Grammar *gram );
  */
 LinearCode get_linearity_type3( Grammar *gram );
 
-/**
- * @brief Renvoie la linearité de la grammaire donner en entrée
- * 
- * @param gram Pointeur vers la grammaire
- * @return le sens de linéarité de la grammaire, LINEAR_NONE si elle n'est pas de type 3
- */
+ErrorCode from_left_to_right_recursive( Grammar *gram );
 
 #endif

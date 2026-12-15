@@ -24,11 +24,19 @@ int main( int argc , char **argv )
     remove_unit( &grammar );
     remove_useless( &grammar );
 
+    // TODO : Transformer la grammaire en grammaire récursive droite si possible
+
     Words words;
     if ( load_words( argv[2] , &words ) != ERROR_NONE ) {
         fprintf( stderr, "could not load words file: %s\n", argv[1] );
         return EXIT_FAILURE;
     }
+
+    // TODO : initialiser l'automate NON DETERMINISTE (cf sujet) du langage régulier si il existe
+
+    // TODO : test de chacun des mots de words dans l'automate NON DETERMINISTE.
+
+    // TODO : affichage/output du nouveau fichier
 
     free_grammar( &grammar );
     free_words( &words );
