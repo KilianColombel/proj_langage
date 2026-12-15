@@ -28,6 +28,6 @@ ErrorCode is_right_recursive( Grammar *gram );
  */
 LinearCode get_linearity_type3( Grammar *gram );
 
-ErrorCode from_left_to_right_recursive( Grammar *gram );
+ErrorCode from_left_to_right_lineare( Grammar *gram );
 
 #endif
