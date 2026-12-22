@@ -6,3 +6,4 @@ build
 !/rapport/figures/
 doc
 *.exe
+.vscode/

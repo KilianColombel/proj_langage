@@ -1,5 +1,7 @@
 #include <string.h>
-
+#include <stdlib.h>
+#include <stdbool.h>
+#include <stdio.h>
 #include "right_recursive.h"
 
 ErrorCode is_right_recursive( Grammar *gram ) {
@@ -339,3 +341,207 @@ ErrorCode from_left_to_right_lineare( Grammar *gram ) {
 
     return ERROR_NONE;
 }
+
+ErrorCode split_terminals( Grammar *gram ) {
+    /* Variable de teste */
+    ErrorCode result;
+
+    /* Initialisation de la grammaire temporaire */
+    Grammar tmp_gram = {0};
+
+    /* -- Inistitalisation terminaux et non terminaux -- */
+
+        /* Non-terminaux */
+        tmp_gram.non_terminals = strdup(gram->non_terminals);
+        if (tmp_gram.non_terminals == NULL) {
+            return ERROR_OUT_OF_MEMORY;
+        }
+
+        /* Terminaux */
+        if (gram->terminals != NULL) {
+            tmp_gram.terminals = strdup(gram->terminals);
+            if (tmp_gram.terminals == NULL) {
+                free_grammar(&tmp_gram);
+                return ERROR_OUT_OF_MEMORY;
+            }
+        }
+
+        /* Axiome */
+        tmp_gram.start = 'S';
+
+    /* --- Parcours de tout la grammaire ligne par ligne --- */
+    for ( size_t i = 0; i < gram->rules_size; i++ ) {
+
+        /* --- Cas : X -> aY --- */
+        if (strspn(gram->rules[i].right, TERMINALS) <= 1) {
+            /* -- Copie de la grammaire d'origine -- */
+            char *membre_droit = strdup(gram->rules[i].right);
+            if (membre_droit == NULL) {
+                free_grammar(&tmp_gram);
+                return ERROR_OUT_OF_MEMORY;
+            }
+            char *membre_gauche = strdup(gram->rules[i].left);
+            if (membre_gauche == NULL) {
+                free(membre_droit);
+                free_grammar(&tmp_gram);
+                return ERROR_OUT_OF_MEMORY;
+            }
+
+            /* -- Ajoute de la nouvelle regle -- */
+            result = add_rule(&tmp_gram, membre_gauche, membre_droit);
+            if (result != ERROR_NONE) {
+                free(membre_droit);
+                free(membre_gauche);
+                free_grammar(&tmp_gram);
+                return result;
+            }
+        }
+
+        /* --- Cas : X -> abY OU X -> ab <=> X -> aZ | Z -> bY  OU Z -> b --- */
+        size_t taille_chaine;
+
+        if ((taille_chaine = strspn(gram->rules[i].right, TERMINALS)) > 1) {
+
+            char *membre_gauche = strdup(gram->rules[i].left);
+            if (membre_gauche == NULL) {
+                free_grammar(&tmp_gram);
+                return ERROR_OUT_OF_MEMORY;
+            }
+            char *membre_droit;
+            char new_nterm;
+            char *tmp_nterm;
+
+            for ( size_t j = 0; j < taille_chaine; j++) {
+
+                /* --- Construction membre droit --- */
+                char *right = malloc(3);
+                if (right == NULL) {
+                    free(membre_gauche);
+                    free_grammar(&tmp_gram);
+                    return ERROR_OUT_OF_MEMORY;
+                }
+
+                /* -- Cas : milieu de la chaine -- */
+                if (j != taille_chaine - 1) {
+                    /* - Rechceche du nouveau non-terminal - */
+                    new_nterm = find_non_terminal(tmp_gram.non_terminals);
+                    if (new_nterm == '\0') {
+                        free(right);
+                        free(membre_gauche);
+                        free_grammar(&tmp_gram);
+                        return ERROR_NO_FREE_NON_TERMINAL;
+                    }
+
+                    right[0] = gram->rules[i].right[j];
+                    right[1] = new_nterm;
+                    right[2] = '\0';
+                }
+                /* -- Cas : fin de la chaine -- */
+                else {
+                    right[0] = gram->rules[i].right[j];
+                    right[1] = gram->rules[i].right[j+1];
+                    right[2] = '\0';
+                }
+
+                /* -- Ajout au membre droite -- */
+                membre_droit = right;
+
+                /* --- Ajoute de la regle a la tmp_gram --- */
+                result = add_rule(&tmp_gram, membre_gauche, membre_droit);
+                if (result != ERROR_NONE) {
+                    free(membre_gauche);
+                    free(membre_droit);
+                    free_grammar(&tmp_gram);
+                    return result;
+                }
+
+                /* -- Cas : milieu de la chaine -> ajout du nouveau non-terminal et passage au membre gauche suivant -- */
+                if (j != taille_chaine - 1) {
+
+                    /* --- Ajoute du nouveau non-terminal dans la liste de tmp_gram --- */
+                    tmp_nterm = malloc(strlen(tmp_gram.non_terminals) + 2);
+
+                    if (tmp_nterm == NULL) {
+                        free_grammar(&tmp_gram);
+                        return ERROR_OUT_OF_MEMORY;
+                    }
+
+                    strcpy(tmp_nterm, tmp_gram.non_terminals);
+                    tmp_nterm[strlen(tmp_gram.non_terminals)] = new_nterm;
+                    tmp_nterm[strlen(tmp_gram.non_terminals) + 1] = '\0';
+
+                    free(tmp_gram.non_terminals);
+                    tmp_gram.non_terminals = tmp_nterm;
+
+                    /* --- Construction membre gauche --- */
+                    char *left = malloc(2);
+                    if (left == NULL) {
+                        free_grammar(&tmp_gram);
+                        return ERROR_OUT_OF_MEMORY;
+                    }
+                    left[0] = new_nterm;
+                    left[1] = '\0';
+
+                    membre_gauche = left;
+                }
+            }
+        }
+    }
+
+    free_grammar(gram);
+    *gram = tmp_gram;
+
+    return ERROR_NONE;
+}
+
+
+
+ErrorCode remove_invalide_S_case( Grammar *gram ) {
+    (void) gram;
+    return ERROR_NONE;
+}
+
+ErrorCode to_right_recursive( Grammar *gram ) {
+    /* - Initialisation de la nouvelle grammaire - */
+    ErrorCode result;
+
+    /* --- Teste de la linearité de la fonction --- */
+    LinearCode test_linearity = get_linearity_type3(gram);
+
+    /* --- Cas : LINEAR_NONE --- */
+    if (test_linearity == LINEAR_NONE) return ERROR_NOT_LINEAR;
+
+    /* --- Cas : LINEAR_LEFT --- */
+    if(test_linearity == LINEAR_LEFT) {
+        result = from_left_to_right_lineare(gram);
+        if(result != ERROR_NONE) return result;
+    }
+
+    /* --- Simplification de la grammaire lineaire --- */
+
+    /* -- Suppression des epsilon -- */
+    result = remove_epsilon(gram);
+    if (result != ERROR_NONE) return result;
+
+    /* -- Suppresion des cas : X -> Y -- */
+    result = remove_unit(gram);
+    if (result != ERROR_NONE) return result;
+
+    /* -- Suppression des regle inutile -- */
+    result = remove_useless(gram);
+    if(result != ERROR_NONE) return result;
+
+    /* -- Suppression des cas : X -> abY -- */
+    result = split_terminals(gram);
+    if(result != ERROR_NONE) return result;
+
+    /* -- Suppression des cas : S -> E | S -> aS -- */
+    result = remove_invalide_S_case(gram);
+    if(result != ERROR_NONE) return result;
+
+    /* --- Teste final de la grammaire --- */
+    result = is_right_recursive(gram);
+    if(result != ERROR_NONE) return result;
+
+    return ERROR_NONE;
+}   

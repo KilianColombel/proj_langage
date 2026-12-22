@@ -4,7 +4,7 @@
 
 #include "parser/grammars/grammar_parser.h"
 #include "parser/words/words_parser.h"
-
+#include "grammars/right_recursive.h"
 #include "grammars/chomsky.h"
 
 int main( int argc , char **argv )
@@ -23,6 +23,8 @@ int main( int argc , char **argv )
     remove_epsilon( &grammar );
     remove_unit( &grammar );
     remove_useless( &grammar );
+
+    to_right_recursive(&grammar);
 
     // TODO : Transformer la grammaire en grammaire récursive droite si possible
 
