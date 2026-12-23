@@ -491,14 +491,212 @@ ErrorCode split_terminals( Grammar *gram ) {
     free_grammar(gram);
     *gram = tmp_gram;
 
+    #ifdef DEBUG
+        printf( "split terminals from grammar:\n" );
+        print_grammar( gram );
+    #endif
+
     return ERROR_NONE;
 }
 
 
-
 ErrorCode remove_invalide_S_case( Grammar *gram ) {
-    (void) gram;
-    return ERROR_NONE;
+    /* Variable de teste */
+    ErrorCode result;
+    bool right_E = false;
+    bool right_S = false;
+
+    /* Initialisation de la grammaire temporaire */
+    Grammar tmp_gram = {0};
+
+    /* -- Inistitalisation terminaux et non terminaux -- */
+
+        /* Non-terminaux */
+        tmp_gram.non_terminals = strdup(gram->non_terminals);
+        if (tmp_gram.non_terminals == NULL) {
+            return ERROR_OUT_OF_MEMORY;
+        }
+
+        /* Terminaux */
+        if (gram->terminals != NULL) {
+            tmp_gram.terminals = strdup(gram->terminals);
+            if (tmp_gram.terminals == NULL) {
+                free_grammar(&tmp_gram);
+                return ERROR_OUT_OF_MEMORY;
+            }
+        }
+
+        /* Axiome */
+        tmp_gram.start = 'S';
+    
+    /* --- Recherche si il est naissaisaire de modifier tout la grammaire --- */
+    for ( size_t i = 0; i < gram->rules_size; i++ ) {
+        if (gram->rules[i].left[0] == 'S' && gram->rules[i].right[0] == 'E') {
+            right_E = true;
+        }
+        else if (gram->rules[i].right[strlen(gram->rules[i].right) - 1] == 'S') {
+            right_S = true;
+        }
+    }
+
+    /* --- Resultat de la recherche est reponse en fonction de modif --- */
+
+    /* -- Cas : right_E = true ET right_S = true -- */
+    if (right_E == true && right_S == true) {
+
+        /* -- Recherche du nouveau non-terminal a ajouter -- */
+        char new_nterm = find_non_terminal(gram->non_terminals);
+        if ( new_nterm == '\0' ) {
+            free_grammar(&tmp_gram);
+            return ERROR_NO_FREE_NON_TERMINAL;
+        }
+
+        /* -- Ajoute du nouveau non-terminal a la tmp_gram -- */
+        char *tmp_nterm = malloc(strlen(tmp_gram.non_terminals) + 2);
+
+        if (tmp_nterm == NULL) {
+            free_grammar(&tmp_gram);
+            return ERROR_OUT_OF_MEMORY;
+        }
+
+        strcpy(tmp_nterm, tmp_gram.non_terminals);
+        tmp_nterm[strlen(tmp_gram.non_terminals)] = new_nterm;
+        tmp_nterm[strlen(tmp_gram.non_terminals) + 1] = '\0';
+
+        free(tmp_gram.non_terminals);
+        tmp_gram.non_terminals = tmp_nterm;
+
+        /* -- Parcours des regle ligne par ligne -- */
+        for (size_t i = 0; i < gram->rules_size; i++) {
+
+            /* -- Cas : General non modifier (pas de S dans le membre droit) -- */
+            if (gram->rules[i].right[strlen(gram->rules[i].right) - 1] != 'S') {
+
+                /* -- Copie de la grammaire d'origine -- */
+                char *membre_droit = strdup(gram->rules[i].right);
+                if (membre_droit == NULL) {
+                    free_grammar(&tmp_gram);
+                    return ERROR_OUT_OF_MEMORY;
+                }
+                char *membre_gauche = strdup(gram->rules[i].left);
+                if (membre_gauche == NULL) {
+                    free(membre_droit);
+                    free_grammar(&tmp_gram);
+                    return ERROR_OUT_OF_MEMORY;
+                }
+
+                /* -- Ajoute de la regle d'origine -- */
+                result = add_rule(&tmp_gram, membre_gauche, membre_droit);
+                if (result != ERROR_NONE) {
+                    free(membre_droit);
+                    free(membre_gauche);
+                    free_grammar(&tmp_gram);
+                    return result;
+                }
+
+                /* -- Cas : S -> a <=> S -> a | new_nterm -> a (et refus de S -> E <=> X -> E) -- */
+                if (gram->rules[i].left[0] == 'S' && gram->rules[i].right[0] != 'E') {
+                    /* -- Copie du membre droit de la grammaire d'origine et construction du nouveau membre gauche -- */
+                    char *membre_droit = strdup(gram->rules[i].right);
+                    if (membre_droit == NULL) {
+                        free_grammar(&tmp_gram);
+                        return ERROR_OUT_OF_MEMORY;
+                    }
+                    char *membre_gauche = malloc(2);
+                    if (membre_gauche == NULL) {
+                        free(membre_droit);
+                        free_grammar(&tmp_gram);
+                        return ERROR_OUT_OF_MEMORY;
+                    }
+                    membre_gauche[0] = new_nterm;
+                    membre_gauche[1] = '\0';
+
+                    /* -- Ajoute de la nouvelle regle -- */
+                    result = add_rule(&tmp_gram, membre_gauche, membre_droit);
+                    if (result != ERROR_NONE) {
+                        free(membre_droit);
+                        free(membre_gauche);
+                        free_grammar(&tmp_gram);
+                        return result;
+                    }
+                }
+            }
+            /* -- Cas : 'S' dans le membre droit -- */
+            else {
+                /* -- Copie du membre gauche de la grammaire d'origine et construction du nouveau membre droite -- */
+                char *membre_gauche = strdup(gram->rules[i].left);
+                if (membre_gauche == NULL) {
+                    free_grammar(&tmp_gram);
+                    return ERROR_OUT_OF_MEMORY;
+                }
+                char *membre_droit = malloc(strlen(gram->rules[i].right) + 1);
+                if (membre_droit == NULL) {
+                    free(membre_gauche);
+                    free_grammar(&tmp_gram);
+                    return ERROR_OUT_OF_MEMORY;
+                }
+                strcpy(membre_droit, gram->rules[i].right);
+                membre_droit[strlen(gram->rules[i].right) - 1] = new_nterm;
+
+                /* -- Ajoute de la nouvelle regle -- */
+                result = add_rule(&tmp_gram, membre_gauche, membre_droit);
+                if (result != ERROR_NONE) {
+                    free(membre_droit);
+                    free(membre_gauche);
+                    free_grammar(&tmp_gram);
+                    return result;
+                }
+
+                /* -- Cas : S -> aS <=> S -> aX | {X -> aX} -- */
+                if (gram->rules[i].left[0] == 'S' && gram->rules[i].right[0] != 'E') {
+
+                    /* -- Construction des nouveaux membres -- */
+                    char *membre_gauche = malloc(2);
+                    if (membre_gauche == NULL) {
+                        free_grammar(&tmp_gram);
+                        return ERROR_OUT_OF_MEMORY;
+                    }
+                    membre_gauche[0] = new_nterm;
+                    membre_gauche[1] = '\0';
+
+                    char *membre_droit = malloc(strlen(gram->rules[i].right) + 1);
+                    if (membre_droit == NULL) {
+                        free(membre_gauche);
+                        free_grammar(&tmp_gram);
+                        return ERROR_OUT_OF_MEMORY;
+                    }
+                    strcpy(membre_droit, gram->rules[i].right);
+                    membre_droit[strlen(gram->rules[i].right) - 1] = new_nterm;
+
+                    /* -- Ajoute de la nouvelle regle -- */
+                    result = add_rule(&tmp_gram, membre_gauche, membre_droit);
+                    if (result != ERROR_NONE) {
+                        free(membre_droit);
+                        free(membre_gauche);
+                        free_grammar(&tmp_gram);
+                        return result;
+                    }
+                }
+            }
+        }
+
+        /* --- transfer de la grammaire temporaire dans la grammaire d'origine --- */
+        free_grammar(gram);
+        *gram = tmp_gram;
+
+
+        #ifdef DEBUG
+            printf( "removed invalid S case from grammar:\n" );
+            print_grammar( gram );
+        #endif
+
+        return ERROR_NONE;
+    }
+    /* -- Autre cas -- */
+    else {
+        free_grammar(&tmp_gram);
+        return ERROR_NONE;
+    }
 }
 
 ErrorCode to_right_recursive( Grammar *gram ) {
