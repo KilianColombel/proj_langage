@@ -1,0 +1,108 @@
+% !TEX root = ../main.tex
+
+\subsection{Élimination des \(\varepsilon\)-règles, des règles unitaires et des règles inutiles}
+
+Pour ces trois transformations, nous réutilisons les algorithmes décrits pour la forme normale de Chomsky (section précédente). Ils conservent le langage de la grammaire, et il reste seulement à vérifier qu'ils conservent aussi la linéarité droite :
+\begin{itemize}
+    \item élimination des \(\varepsilon\)-règles : pour une règle \(X \rightarrow wY\) avec \(Y\) nullable, on ajoute \(X \rightarrow w\), qui est encore de la forme linéaire droite. Seule la règle \(S \rightarrow \varepsilon\) est conservée.
+    \item élimination des règles unitaires : une règle \(X \rightarrow Y\) est remplacée par des copies \(X \rightarrow \alpha\) des règles non unitaires \(Y \rightarrow \alpha\). Ces règles étant de la forme \(wZ\) ou \(w\), leurs copies le sont aussi.
+    \item élimination des règles inutiles : elle ne fait que supprimer des règles.
+\end{itemize}
+
+Après ces trois étapes, la grammaire ne contient plus de règle unitaire ni d'\(\varepsilon\)-règle autre que \(S \rightarrow \varepsilon\). Il reste deux écarts possibles avec la forme récursive droite : les membres droits qui commencent par plusieurs terminaux, et l'axiome dans un membre droit.
+
+\subsection{Découpage des suites de terminaux}
+
+Cette transformation consiste à repérer les règles dont le membre droit commence par au moins deux terminaux, c'est-à-dire de la forme \(X \rightarrow a_1 a_2 \ldots a_n Y\) ou \(X \rightarrow a_1 a_2 \ldots a_n\), avec \(n \geq 2\), \(a_i \in \Sigma\) et \(Y \in V\). Le principe de l'algorithme va être de remplacer chacune de ces règles par une chaîne de règles qui ne lisent qu'un terminal à la fois, reliées entre elles par \(n - 1\) nouveaux non-terminaux.
+
+Par exemple, \(X \rightarrow abcY\) devient \(X \rightarrow aZ_1\), \(Z_1 \rightarrow bZ_2\), \(Z_2 \rightarrow cY\), et \(X \rightarrow abc\) devient \(X \rightarrow aZ_1\), \(Z_1 \rightarrow bZ_2\), \(Z_2 \rightarrow c\).
+
+Déroulé de l'algorithme:
+\begin{enumerate}
+    \item \(\forall X \rightarrow \alpha \in \mathcal{P}\) dont le membre droit commence par au plus un terminal, on garde la règle telle quelle.
+    \item \(\forall X \rightarrow a_1 \ldots a_n \beta \in \mathcal{P}\), avec \(n \geq 2\) et \(\beta \in V \cup \{\varepsilon\}\) :
+    \begin{itemize}
+        \item on choisit \(n - 1\) nouveaux non-terminaux \(Z_1, \ldots, Z_{n-1} \notin V\), que l'on ajoute à \(V\)
+        \item on ajoute les règles \(X \rightarrow a_1 Z_1\), puis \(Z_i \rightarrow a_{i+1} Z_{i+1}\) pour \(i \in [\![1, n-2]\!]\), et enfin \(Z_{n-1} \rightarrow a_n \beta\)
+        \item on retire la règle \(X \rightarrow a_1 \ldots a_n \beta\)
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Justification:} on note \(G\) la grammaire de départ et \(G'\) la grammaire obtenue.
+
+\textbf{1. Tout mot produit par \(G\) est produit par \(G'\)}
+
+Les règles qui ne sont pas découpées sont les mêmes dans \(G\) et \(G'\). Si une dérivation de \(G\) utilise une règle découpée \(X \rightarrow a_1 \ldots a_n \beta\), on la remplace dans \(G'\) par la chaîne :
+\[
+    X \Rightarrow a_1 Z_1 \Rightarrow a_1 a_2 Z_2 \Rightarrow \ldots \Rightarrow a_1 \ldots a_{n-1} Z_{n-1} \Rightarrow a_1 \ldots a_n \beta
+\]
+qui donne exactement le même résultat. On obtient donc le même mot.
+
+\textbf{2. \(G'\) ne produit que des mots de \(G\)}
+
+Les \(Z_i\) sont de nouveaux non-terminaux, utilisés uniquement dans la chaîne d'une seule règle. Dès qu'une dérivation utilise \(X \rightarrow a_1 Z_1\), elle doit suivre toute la chaîne jusqu'au bout, ce qui revient à utiliser l'ancienne règle de \(G\).
+
+\textbf{Conclusion} : \(G\) et \(G'\) produisent exactement les mêmes mots. De plus, les règles ajoutées sont de la forme \(Z \rightarrow aY\) ou \(Z \rightarrow a\) : cette transformation ne crée ni règle unitaire ni \(\varepsilon\)-règle.
+
+\subsection{Axiome dans un membre droit}
+
+La forme récursive droite n'autorise la règle \(S \rightarrow \varepsilon\) que si \(S\) n'apparaît dans aucun membre droit. Cette transformation traite le cas où la grammaire contient \(S \rightarrow \varepsilon\) et au moins une règle \(A \rightarrow wS\). Dans ce cas, \(S\) joue deux rôles à la fois : celui de point de départ, qui peut produire le mot vide, et celui de « suite » du mot lorsqu'il est à droite. Le principe de l'algorithme va être de séparer ces deux rôles, en créant un nouveau non-terminal \(T\) qui reprend toutes les règles de \(S\) sauf \(S \rightarrow \varepsilon\), et qui remplace \(S\) dans les membres droits.
+
+Par exemple, \(S \rightarrow aS \mid a \mid \varepsilon\) devient \(S \rightarrow aT \mid a \mid \varepsilon\), \(T \rightarrow aT \mid a\).
+
+Déroulé de l'algorithme:
+\begin{enumerate}
+    \item Si \(S \rightarrow \varepsilon \notin \mathcal{P}\), ou si \(S\) n'apparaît dans aucun membre droit, la grammaire est inchangée.
+    \item On choisit un nouveau non-terminal \(T \notin V\), que l'on ajoute à \(V\).
+    \item \(\forall A \rightarrow wS \in \mathcal{P}\), on remplace la règle par \(A \rightarrow wT\).
+    \item \(\forall S \rightarrow \alpha \in \mathcal{P}\) avec \(\alpha \neq \varepsilon\), on ajoute \(T \rightarrow \alpha'\), où \(\alpha'\) est \(\alpha\) dans laquelle \(S\) est remplacé par \(T\).
+\end{enumerate}
+
+\textbf{Justification:} on note \(G\) la grammaire de départ et \(G'\) la grammaire obtenue. \(T\) a les mêmes règles que \(S\), sauf \(S \rightarrow \varepsilon\) : il produit donc les mêmes mots que \(S\), sauf le mot vide.
+
+\textbf{1. Tout mot produit par \(G\) est produit par \(G'\)}
+
+\begin{itemize}
+    \item le mot vide est produit par \(S \rightarrow \varepsilon\), qui est conservée.
+    \item pour un autre mot, on reprend la dérivation de \(G\) en écrivant \(T\) à chaque fois que \(S\) apparaît dans un membre droit. Les règles utilisées existent toutes dans \(G'\), puisque \(T\) a les mêmes règles que \(S\).
+    \item le seul cas qui ne marche pas, c'est une règle \(A \rightarrow wS\) suivie de \(S \rightarrow \varepsilon\), qui donne \(w\) : \(T\) ne peut pas produire le mot vide. Mais l'élimination des \(\varepsilon\)-règles, faite avant, a déjà ajouté la règle \(A \rightarrow w\) (car \(S\) est nullable), qui donne directement le même résultat.
+\end{itemize}
+
+\textbf{2. \(G'\) ne produit que des mots de \(G\)}
+
+Chaque règle de \(G'\) est une règle de \(G\) dans laquelle \(S\) a été remplacé par \(T\). En remplaçant \(T\) par \(S\) dans une dérivation de \(G'\), on retrouve donc une dérivation de \(G\) qui donne le même mot.
+
+\textbf{Conclusion} : \(G\) et \(G'\) produisent exactement les mêmes mots, \(S\) n'apparaît plus dans aucun membre droit, et \(T\) n'a pas d'\(\varepsilon\)-règle.
+
+\subsection{Algorithme général et ordre des transformations}
+
+L'algorithme général applique les transformations dans l'ordre suivant :
+\begin{enumerate}
+    \item On détermine la linéarité de la grammaire : si elle n'est ni linéaire droite ni linéaire gauche, l'algorithme s'arrête (échec). Si elle est linéaire gauche, on la transforme en grammaire linéaire droite.
+    \item On élimine les \(\varepsilon\)-règles, sauf \(S \rightarrow \varepsilon\).
+    \item On élimine les règles unitaires.
+    \item On élimine les règles inutiles.
+    \item On découpe les suites de terminaux.
+    \item On traite le cas de l'axiome dans un membre droit.
+    \item On vérifie que la grammaire obtenue est récursive droite.
+\end{enumerate}
+
+\textbf{Justification de l'ordre:}
+\begin{itemize}
+    \item passage de gauche à droite en premier : les étapes suivantes travaillent sur une grammaire linéaire droite, et cette étape crée des règles unitaires et des \(\varepsilon\)-règles qu'il faut ensuite éliminer.
+    \item \(\varepsilon\)-règles avant règles unitaires : l'élimination des règles unitaires recopie des règles, elle ne doit plus pouvoir recopier une \(\varepsilon\)-règle.
+    \item règles inutiles ensuite : les étapes d'avant peuvent rendre des non-terminaux inaccessibles (par exemple l'ancien axiome après le passage de gauche à droite).
+    \item découpage après les règles unitaires : l'élimination des règles unitaires peut recopier des suites de terminaux. Le découpage ne crée rien qu'il faudrait éliminer à nouveau.
+    \item axiome en dernier : il a besoin que les \(\varepsilon\)-règles aient été éliminées avant, et il recopie les règles de \(S\), qui doivent déjà être sous leur forme finale.
+\end{itemize}
+
+\subsection{Limites de la méthode}
+
+Notre algorithme échoue (et le programme s'arrête) dans les cas suivants :
+\begin{itemize}
+    \item une règle n'est pas linéaire (deux non-terminaux, ou un non-terminal au milieu), par exemple \(S \rightarrow AB\).
+    \item la grammaire mélange des règles linéaires droites et linéaires gauches.
+    \item il n'y a plus de non-terminal disponible (25 lettres au maximum).
+\end{itemize}
+
+Un échec ne veut pas dire que le langage n'est pas régulier : par exemple, \(S \rightarrow AB\), \(A \rightarrow a\), \(B \rightarrow b\) engendre \(\{ab\}\), qui est régulier, mais n'est pas traitée.
