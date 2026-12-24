@@ -1,0 +1,71 @@
+% !TEX root = ../main.tex
+
+\section{Construction de l'automate et reconnaissance des mots}
+
+Une fois la grammaire sous forme récursive droite, on construit un automate fini qui reconnaît le même langage, puis on teste chaque mot du fichier d'entrée sur cet automate. L'automate obtenu n'est pas forcément déterministe.
+
+\subsection{Construction de l'automate}
+
+Rappel: un automate fini non déterministe est un quintuplet \(\mathcal{A} = (Q, \Sigma, \delta, q_0, F)\), avec \(Q\) un ensemble fini d'états, \(\Sigma\) l'alphabet, \(\delta \subseteq Q \times \Sigma \times Q\) l'ensemble des transitions, \(q_0\) l'état initial et \(F \subseteq Q\) l'ensemble des états finaux.
+
+Dans une grammaire récursive droite, chaque règle lit exactement un terminal, puis donne la main à un non-terminal (\(X \rightarrow aY\)) ou termine le mot (\(X \rightarrow a\)). Le principe de l'algorithme va être de faire de chaque non-terminal un état, et de chaque règle une transition : la règle \(X \rightarrow aY\) devient la transition \(X \xrightarrow{a} Y\). Pour les règles qui terminent le mot, on ajoute un état final \(q_f\).
+
+Déroulé de l'algorithme:
+\begin{enumerate}
+    \item On crée un état pour chaque non-terminal de \(V\), et un état supplémentaire \(q_f\). On a donc \(Q = V \cup \{q_f\}\).
+    \item L'état initial est l'axiome : \(q_0 = S\).
+    \item \(\forall X \rightarrow aY \in \mathcal{P}\), on ajoute la transition \(X \xrightarrow{a} Y\).
+    \item \(\forall X \rightarrow a \in \mathcal{P}\), on ajoute la transition \(X \xrightarrow{a} q_f\).
+    \item L'état \(q_f\) est final. Si \(S \rightarrow \varepsilon \in \mathcal{P}\), l'état \(S\) est aussi final.
+\end{enumerate}
+
+Par exemple, la grammaire \(S \rightarrow aA \mid a \mid \varepsilon\), \(A \rightarrow aA \mid a\) donne l'automate d'états \(\{S, A, q_f\}\), d'état initial \(S\), d'états finaux \(\{S, q_f\}\), et de transitions \(S \xrightarrow{a} A\), \(S \xrightarrow{a} q_f\), \(A \xrightarrow{a} A\), \(A \xrightarrow{a} q_f\).
+
+\textbf{Justification:} on note \(G\) la grammaire et \(\mathcal{A}\) l'automate obtenu.
+
+\textbf{1. Tout mot produit par \(G\) est reconnu par \(\mathcal{A}\)}
+
+\begin{itemize}
+    \item le mot vide est produit par \(S \rightarrow \varepsilon\) : dans ce cas, \(S\) est final, donc le mot vide est reconnu.
+    \item un mot non vide \(u = a_1 \ldots a_n\) est produit par une dérivation de la forme :
+    \[
+        S \Rightarrow a_1 X_1 \Rightarrow a_1 a_2 X_2 \Rightarrow \ldots \Rightarrow a_1 \ldots a_{n-1} X_{n-1} \Rightarrow a_1 \ldots a_n
+    \]
+    Chaque règle utilisée correspond à une transition (étapes 3 et 4), ce qui donne le chemin :
+    \[
+        S \xrightarrow{a_1} X_1 \xrightarrow{a_2} X_2 \ldots X_{n-1} \xrightarrow{a_n} q_f
+    \]
+    Ce chemin part de l'état initial, lit \(u\) et arrive dans l'état final \(q_f\) : \(u\) est reconnu.
+\end{itemize}
+
+\textbf{2. \(\mathcal{A}\) ne reconnaît que des mots de \(G\)}
+
+\begin{itemize}
+    \item si \(S\) est final, c'est que \(S \rightarrow \varepsilon\) existe, et dans ce cas \(S\) n'apparaît dans aucun membre droit : aucune transition n'arrive dans \(S\). Un chemin qui finit dans \(S\) n'a donc rien lu, et le mot vide est bien produit par \(G\).
+    \item sinon, le chemin finit dans \(q_f\). Chaque transition du chemin vient d'une règle de \(G\), et aucune transition ne sort de \(q_f\) : en enchaînant ces règles, on retrouve une dérivation de \(G\) qui donne le même mot.
+\end{itemize}
+
+\textbf{Conclusion} : \(\mathcal{A}\) reconnaît exactement le langage de \(G\).
+
+\subsection{Reconnaissance d'un mot}
+
+L'automate n'étant pas déterministe, il peut y avoir plusieurs transitions possibles depuis un état en lisant une même lettre. Le principe de l'algorithme va être de ne pas choisir un seul chemin, mais de garder à chaque étape l'ensemble de tous les états dans lesquels l'automate peut se trouver. Le mot est reconnu si, une fois toutes les lettres lues, cet ensemble contient un état final.
+
+Déroulé de l'algorithme, pour un mot \(u = a_1 \ldots a_n\):
+\begin{enumerate}
+    \item On part de l'ensemble \(E_0 = \{q_0\}\).
+    \item Pour chaque lettre \(a_i\), on calcule \(E_i = \{ q' \in Q \mid \exists q \in E_{i-1},\ q \xrightarrow{a_i} q' \}\), l'ensemble des états atteignables en lisant \(a_i\) depuis un état de \(E_{i-1}\).
+    \item Si \(E_i\) est vide, aucun chemin ne peut continuer : le mot n'est pas reconnu, et on peut s'arrêter tout de suite. C'est en particulier le cas d'une lettre qui n'appartient pas à \(\Sigma\).
+    \item Une fois les \(n\) lettres lues, le mot est reconnu si \(E_n\) contient au moins un état final. Pour le mot vide (\(n = 0\)), on regarde donc si \(q_0\) est final.
+\end{enumerate}
+
+Par exemple, avec l'automate précédent, pour le mot \(aa\) : \(E_0 = \{S\}\), \(E_1 = \{A, q_f\}\), \(E_2 = \{A, q_f\}\). \(E_2\) contient \(q_f\), donc \(aa\) est reconnu. Pour le mot \(ab\) : \(E_1 = \{A, q_f\}\), puis aucune transition ne lit \(b\), donc \(E_2\) est vide et \(ab\) n'est pas reconnu.
+
+\textbf{Justification:}
+\begin{itemize}
+    \item à chaque étape, \(E_i\) contient exactement les états qu'on peut atteindre depuis \(q_0\) en lisant les \(i\) premières lettres du mot : c'est vrai pour \(E_0\), et l'étape 2 prolonge tous les chemins possibles d'une lettre.
+    \item un mot est reconnu par un automate non déterministe s'il existe au moins un chemin qui le lit et arrive dans un état final : c'est exactement ce que teste l'étape 4.
+    \item on ne fait jamais de choix entre deux transitions, donc on ne peut pas passer à côté d'un chemin qui marche, contrairement à un parcours qui suivrait un seul chemin.
+\end{itemize}
+
+\textbf{Complexité:} pour chaque lettre, on regarde au plus toutes les transitions de chaque état de l'ensemble courant. Avec \(|Q|\) états, un mot de longueur \(n\) est donc testé en \(O(n \cdot |Q|^2)\) opérations, sans jamais construire d'automate déterministe (dont le nombre d'états pourrait être exponentiel).
