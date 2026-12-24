@@ -1,0 +1,13 @@
+digraph automate {
+    rankdir=LR;
+    node [shape=circle];
+    "#" [shape=doublecircle];
+    "S" [shape=doublecircle];
+    "#" [label="q_f"];
+    start [shape=point];
+    start -> "S";
+    "S" -> "A" [label="a"];
+    "A" -> "A" [label="a"];
+    "S" -> "#" [label="a"];
+    "A" -> "#" [label="a"];
+}

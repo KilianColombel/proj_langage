@@ -6,6 +6,7 @@
 #include "parser/words/words_parser.h"
 #include "grammars/right_recursive.h"
 #include "grammars/chomsky.h"
+#include "automata/automata.h"
 
 int main( int argc , char **argv )
 {
@@ -25,16 +26,15 @@ int main( int argc , char **argv )
     remove_useless( &grammar );
 
     to_right_recursive(&grammar);
-
-    // TODO : Transformer la grammaire en grammaire récursive droite si possible
-
+    Automata automate = {0};
+    grammar_into_automata(&grammar, &automate);
+    automata_to_dot(&automate);
+    
     Words words;
     if ( load_words( argv[2] , &words ) != ERROR_NONE ) {
         fprintf( stderr, "could not load words file: %s\n", argv[1] );
         return EXIT_FAILURE;
     }
-
-    // TODO : initialiser l'automate NON DETERMINISTE (cf sujet) du langage régulier si il existe
 
     // TODO : test de chacun des mots de words dans l'automate NON DETERMINISTE.
 
