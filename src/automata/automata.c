@@ -214,3 +214,92 @@ ErrorCode automata_to_dot(Automata *automata) {
 
     return ERROR_NONE;
 }
+
+ErrorCode word_recognizer(Automata *automata, const char *word) {
+    char * ens_courant = malloc(2);
+    char * tmp_ens;
+    bool recognize = false;
+
+    if (ens_courant == NULL) {
+        return ERROR_OUT_OF_MEMORY;
+    }
+    ens_courant[0] = automata->etat_init;
+    ens_courant[1] = '\0';
+
+    /* --- Longueur du mot --- */
+    size_t len_word;
+
+    /* -- Cas : mots vide => E -- */
+    if (strcmp(word, "E") == 0) len_word = 0;
+    else len_word = strlen(word);
+
+    /* --- Parcourir le mots a tester ligne par ligne --- */
+    for (size_t i = 0; i < len_word; i++) {
+
+        tmp_ens = NULL;
+
+        /* -- Verification que ens_courant n'est pas vide -- */
+        if (ens_courant == NULL) {
+            break;
+        }
+
+        /* --- Parcourir l'ensemble courant --- */
+        for (size_t j = 0; j < strlen(ens_courant); j++) {
+
+            /* --- Parcourir les etat de l'automate --- */
+            for (size_t x = 0; x < automata->transition_size; x++) {
+
+                /* --- Lettre reconnu --- */
+                if (automata->transition[x].start == ens_courant[j] && automata->transition[x].value == word[i]) {
+
+                    /* -- Teste si l'etat n'est pas deja present -- */
+                    if (tmp_ens == NULL || strchr(tmp_ens, automata->transition[x].end) == NULL) {
+
+                        /* - Camcule des longeur - */
+                        size_t len;
+
+                        if (tmp_ens != NULL) len = strlen(tmp_ens);
+                        else len = 0;
+
+                        /* - Ajoute de l'element - */
+                        char *tmp = realloc(tmp_ens, len + 2);
+
+                        if (tmp == NULL) {
+                            free(ens_courant);
+                            free(tmp_ens);
+                            return ERROR_OUT_OF_MEMORY;
+                        }
+
+                        tmp_ens = tmp;
+
+                        tmp_ens[len] = automata->transition[x].end;
+                        tmp_ens[len + 1] = '\0';
+                    }
+                }
+            }
+        }
+
+        /* -- Actualisation de l'ensemble courant -- */
+        free(ens_courant);
+        ens_courant = tmp_ens;
+    }
+
+    /* --- Teste de reconnaissance --- */
+    const char * txt_recognize;
+
+    if (ens_courant != NULL) {
+        for (size_t k = 0; k < strlen(automata->etat_finaux); k++) {
+            if (strchr(ens_courant, automata->etat_finaux[k]) != NULL) {
+                recognize = true;
+            }
+        }
+    }
+
+    if (recognize) txt_recognize = "reconnu";
+    else txt_recognize = "non reconnu";
+
+    printf("Le mot \"%s\" est : %s\n", word, txt_recognize);
+
+    free(ens_courant);
+    return ERROR_NONE;
+}

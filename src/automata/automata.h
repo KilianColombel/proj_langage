@@ -55,4 +55,12 @@ ErrorCode add_transition(Automata *automata, char start, char value, char end);
  */
 ErrorCode automata_to_dot(Automata *automata);
 
+/**
+ * @brief Permet de voir si le mots passer en entrée est reconnu par l'automate
+ * @param automata Represente l'automate utiliser
+ * @param word Represente le mot a tester
+ * @return ERROR_NONE lorsque sa fonction
+ */
+ErrorCode word_recognizer(Automata *automata, const char *word);
+
 #endif

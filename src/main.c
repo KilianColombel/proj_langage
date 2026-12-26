@@ -36,7 +36,9 @@ int main( int argc , char **argv )
         return EXIT_FAILURE;
     }
 
-    // TODO : test de chacun des mots de words dans l'automate NON DETERMINISTE.
+    for ( size_t i = 0; i < words.words_size; i++ ) {
+        word_recognizer( &automate, words.items[i] );
+    }
 
     // TODO : affichage/output du nouveau fichier
 

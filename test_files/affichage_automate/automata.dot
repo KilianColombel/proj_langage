@@ -7,7 +7,14 @@ digraph automate {
     start [shape=point];
     start -> "S";
     "S" -> "A" [label="a"];
-    "A" -> "A" [label="a"];
-    "S" -> "#" [label="a"];
-    "A" -> "#" [label="a"];
+    "C" -> "A" [label="a"];
+    "S" -> "C" [label="b"];
+    "C" -> "C" [label="b"];
+    "A" -> "B" [label="a"];
+    "A" -> "A" [label="b"];
+    "B" -> "C" [label="a"];
+    "B" -> "B" [label="b"];
+    "S" -> "#" [label="b"];
+    "C" -> "#" [label="b"];
+    "B" -> "#" [label="a"];
 }

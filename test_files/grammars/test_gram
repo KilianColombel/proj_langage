@@ -1,3 +1,7 @@
-S->aS
-S->a
+S->aA
+S->bS
 S->E
+A->aB
+A->bA
+B->aS
+B->bB
